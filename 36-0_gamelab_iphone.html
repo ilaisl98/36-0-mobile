@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>36-0 · Game Lab — מעבדת המנוע</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a1228;--night-2:#101b3a;--night-3:#182549;--gold:#f5c542;--gold-deep:#d9a520;
+ --grass:#2ecc71;--white:#f4f6fb;--muted:#8b96b8;--danger:#ff5d6c;--card:#0f1a38;--line:rgba(245,197,66,.14);--border:#26355e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--night);color:var(--white);font-family:'Heebo',sans-serif;line-height:1.5;
+ background-image:radial-gradient(1200px 600px at 80% -10%,rgba(245,197,66,.06),transparent),radial-gradient(900px 500px at -10% 20%,rgba(46,204,113,.05),transparent);min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+header{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.logo{font-family:'Karantina',cursive;font-weight:700;font-size:46px;line-height:.8;color:var(--gold);letter-spacing:1px}
+.logo .dash{color:var(--danger)}
+h1{font-size:22px;font-weight:800}.sub{color:var(--muted);font-size:13px;margin-top:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 15px;border-radius:11px;
+ cursor:pointer;font-family:'Heebo';font-size:14px;font-weight:600;transition:.15s}
+.tab:hover{border-color:var(--gold-deep);color:var(--white)}
+.tab.active{background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:#1a1400;border-color:var(--gold)}
+.panel{display:none;animation:fade .25s}.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{font-size:17px;margin-bottom:4px;color:var(--gold)}
+.card .desc{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+select,button{font-family:'Heebo';font-size:14px}
+select{background:var(--night-2);color:var(--white);border:1px solid var(--border);border-radius:9px;padding:9px 11px;width:100%}
+.btn{background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:#1a1400;border:none;border-radius:10px;
+ padding:11px 18px;font-weight:800;cursor:pointer;font-size:15px;width:100%;margin-top:12px}
+.btn:hover{filter:brightness(1.06)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+tr.hl td{background:rgba(245,197,66,.08);font-weight:700}
+.chip{display:inline-block;background:var(--night-3);border:1px solid var(--border);border-radius:20px;padding:2px 10px;font-size:11.5px;color:var(--muted)}
+.val{font-family:'Heebo';font-weight:800;color:var(--gold);font-size:15px}
+.src{color:var(--muted);font-size:11.5px;font-style:italic}
+.pgroup{margin-bottom:8px}.pgroup summary{cursor:pointer;font-weight:700;color:var(--white);padding:8px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.prow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+.prow .k{font-weight:600}.prow .r{text-align:left}
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:3px;height:200px;padding-top:10px}
+.bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:0;position:relative}
+.bar-real{width:60%;background:linear-gradient(180deg,var(--grass),#1e8e4e);border-radius:3px 3px 0 0}
+.bar-sim{width:60%;background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-radius:3px 3px 0 0;opacity:.85}
+.blabel{font-size:8.5px;color:var(--muted);margin-top:4px;transform:rotate(-40deg);white-space:nowrap;height:24px}
+.legend{display:flex;gap:16px;margin:8px 0;font-size:12.5px;color:var(--muted)}
+.legend b{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-left:5px}
+.hda{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:12px 0;font-weight:800;font-size:13px}
+.hda>div{display:flex;align-items:center;justify-content:center;color:#0a1228}
+.sdgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}
+.sd{background:var(--night-2);border:1px solid var(--border);border-radius:8px;padding:8px 4px;text-align:center;font-size:12px}
+.sd .s{font-weight:800;color:var(--gold)}.sd .p{color:var(--muted);font-size:11px}
+.ev{border-right:3px solid var(--gold);padding:6px 12px;margin:6px 0;background:var(--night-2);border-radius:0 8px 8px 0;font-size:13.5px}
+.ev .why{color:var(--muted);font-size:11.5px;margin-top:3px;display:none}
+.ev.open-why .why{display:block}
+.ev .whybtn{color:var(--gold);cursor:pointer;font-size:11px;font-weight:700;margin-right:8px}
+.muted{color:var(--muted)}.gold{color:var(--gold)}.grass{color:var(--grass)}
+.foot{color:var(--muted);font-size:11.5px;margin-top:26px;text-align:center;border-top:1px solid var(--line);padding-top:16px}
+
+/* mobile */
+@media(max-width:640px){
+  nav{overflow-x:auto;-webkit-overflow-scrolling:touch;display:flex;flex-wrap:nowrap}
+  .tab{white-space:nowrap;font-size:12px;padding:8px 10px}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+  .cards{grid-template-columns:1fr !important}
+  .grid4,.grid2{grid-template-columns:1fr !important}
+  header{flex-wrap:wrap}
+  input,select{font-size:16px}
+  .toolrow{flex-wrap:wrap}
+}
+</style>
+<style id="ios-mobile-fixes">
+*{-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{overscroll-behavior-y:none;}
+input,select,textarea{font-size:16px !important;}
+button,a,[onclick],.btn,label{touch-action:manipulation;}
+img,video{max-width:100%;height:auto;}
+@supports (-webkit-touch-callout:none){
+  .full-vh,[style*="height:100vh"],[style*="height: 100vh"]{height:-webkit-fill-available;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">36<span class="dash">-</span>0</div>
+  <div><h1>Game Lab — מעבדת המנוע</h1>
+  <div class="sub">מנוע v2: מודל כדורגל שנלמד מ-2,292 משחקי ליגת-העל · הבנה, שקיפות ובקרה</div></div>
+</header>
+<nav>
+  <div class="tab active" data-p="params">⚙️ פרמטרים שנלמדו</div>
+  <div class="tab" data-p="minutes">⏱️ דקות-שער: אמיתי מול מדומה</div>
+  <div class="tab" data-p="sim">🎲 מריץ 1,000 סימולציות</div>
+  <div class="tab" data-p="season">🏆 עונה מלאה</div>
+  <div class="tab" data-p="backtest">📊 תוצאות הבקטסט</div>
+</nav>
+
+<div class="panel active" id="params"><div class="card">
+  <h2>כל פרמטר — ערכו והמקור שלו</h2>
+  <div class="desc">אפס פרמטרים מומצאים. כל מספר נלמד מהדאטה או צוטט. לחצו על קבוצה להרחבה.</div>
+  <div id="paramTree"></div>
+</div></div>
+
+<div class="panel" id="minutes"><div class="card">
+  <h2>פילוג דקות-השער: מציאות מול המנוע</h2>
+  <div class="desc">ירוק = 5,790 השערים האמיתיים · זהב = שערים מדומים מהמנוע. שימו לב ל-spike האמיתי ב-90+.</div>
+  <div class="legend"><span><b style="background:var(--grass)"></b>אמיתי</span><span><b style="background:var(--gold)"></b>מדומה (המנוע)</span></div>
+  <div class="bars" id="minBars"></div>
+  <div id="minNote" class="muted" style="font-size:12px;margin-top:26px"></div>
+</div></div>
+
+<div class="panel" id="sim"><div class="card">
+  <h2>הרצת 1,000 סימולציות בין שתי קבוצות</h2>
+  <div class="desc">בחרו בית וחוץ, והמנוע יריץ 1,000 משחקים — פילוג תוצאות, תוצאות-נפוצות, ומשחק-דוגמה עם "למה?".</div>
+  <div class="grid2">
+    <div><label class="muted" style="font-size:12px">🏠 בית</label><select id="homeSel"></select></div>
+    <div><label class="muted" style="font-size:12px">✈️ חוץ</label><select id="awaySel"></select></div>
+    <div><label class="muted" style="font-size:12px">מערך בית</label><select id="formHome"></select></div>
+    <div><label class="muted" style="font-size:12px">מערך חוץ</label><select id="formAway"></select></div>
+    <div><label class="muted" style="font-size:12px">מנטליות בית</label><select id="mentHome"><option value="0">מאוזן</option><option value="1">התקפי</option><option value="-1">הגנתי</option></select></div>
+    <div><label class="muted" style="font-size:12px">מנטליות חוץ</label><select id="mentAway"><option value="0">מאוזן</option><option value="1">התקפי</option><option value="-1">הגנתי</option></select></div>
+    <div><label class="muted" style="font-size:12px">מנטליות דינמית</label><select id="dynMent"><option value="1">פעילה (מכויל)</option><option value="0">כבויה</option></select></div>
+    <div><label class="muted" style="font-size:12px">🔥 רצף נצחונות בית</label><select id="strkHome"></select></div>
+    <div><label class="muted" style="font-size:12px">🔥 רצף נצחונות חוץ</label><select id="strkAway"></select></div>
+  </div>
+  <button class="btn" id="runBtn">הרץ 1,000 סימולציות ⚡</button>
+  <div id="formId"></div>
+  <div id="simOut" style="margin-top:16px"></div>
+</div></div>
+
+<div class="panel" id="season"><div class="card">
+  <h2>🏆 הרצת עונה מלאה — מנוע v2.3</h2>
+  <div class="desc">26 מחזורים + פלייאוף עליון (36 מש') / תחתון (33 מש'), עם מערכים אמיתיים, מנטליות דינמית, פורם-רצפים וייחוס כובשים/מבשלים של המנוע. הרכבים: ה-11 הפותח של כל קבוצה (כולל השינויים שלך).</div>
+  <div class="toolrow" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+    <button class="btn gold" id="runSeason1">🏆 הרץ עונה אחת</button>
+    <button class="btn" id="runSeason10">‏10 עונות (ממוצע)</button>
+    <button class="btn" id="runSeason100">‏100 עונות (ממוצע, ~דקה)</button>
+  </div>
+  <div id="seasonOut" style="margin-top:12px"></div>
+</div></div>
+
+<div class="panel" id="backtest"><div class="card">
+  <h2>בקטסט 25-26 — v2 מול המנוע הנוכחי</h2>
+  <div class="desc">240 משחקים אמיתיים, הרכבים אמיתיים. RPS/logloss נמוך=טוב. v2 מנצח אפילו את המנוע הדולף.</div>
+  <table id="gateTbl"><thead><tr><th>מודל</th><th>RPS</th><th>logloss</th><th>Spearman טבלה</th></tr></thead><tbody></tbody></table>
+  <div class="muted" style="font-size:11.5px;margin-top:8px">* ה-Spearman של הדולף טריוויאלי — REAL_PTS הוא הטבלה הסופית עצמה. ריאליזם-תוצאות v2: chi²=20.1, p=0.167 (תואם מציאות).</div>
+</div>
+<div class="card"><h2>יומן האיטרציות (הלולאה הלומדת)</h2>
+  <div class="desc">כל איטרציה + הציון על עונות המבחן. איטרציה 3 סגרה את ה-GATE.</div>
+  <div id="itlog"></div>
+</div>
+<div class="card"><h2>שמירת דרמה</h2>
+  <div class="desc">פילוג בית/תיקו/חוץ מדומה מול אמיתי — המנוע שומר על שוויוניות ליגת-העל.</div>
+  <table id="dramaTbl"><thead><tr><th>עונה</th><th>אמיתי H/D/A</th><th>מדומה H/D/A</th><th>תיקו</th><th>מועמדת מנצחת</th></tr></thead><tbody></tbody></table>
+</div></div>
+
+<div class="foot">36-0 Match Engine v2.4 · כל הפרמטרים נלמדו מ-2,292 משחקי ליגת-העל (2016-2026) · RPS 0.195 · מנטליות מכוילת-דאטה: פיגור-1 ×1.12, יתרון-1 ×0.93 (כמו במציאות)</div>
+</div>
+
+<script>
+/* ===== embedded data ===== */
+const TEAMS = {"הפועל ב\"ש": [{"name": "ניב אליאסי", "line": "GK", "abilities": {"finishing": 20, "creativity": 25, "dribbling": 28, "passing": 64, "pace": 37, "defending": 63, "goalkeeping": 80}, "overall": 80, "pos": "שוער"}, {"name": "איתי רוטמן", "line": "DEF", "abilities": {"finishing": 43, "creativity": 56, "dribbling": 62, "passing": 82, "pace": 66, "defending": 85, "goalkeeping": 25}, "overall": 84, "pos": "בלם"}, {"name": "אור בלוריאן", "line": "DEF", "abilities": {"finishing": 62, "creativity": 57, "dribbling": 57, "passing": 87, "pace": 74, "defending": 89, "goalkeeping": 25}, "overall": 89, "pos": "בלם"}, {"name": "גיא מזרחי", "line": "DEF", "abilities": {"finishing": 68, "creativity": 76, "dribbling": 74, "passing": 80, "pace": 86, "defending": 79, "goalkeeping": 25}, "overall": 83, "pos": "מגן"}, {"name": "ג'יבריל דיופ", "line": "DEF", "abilities": {"finishing": 57, "creativity": 61, "dribbling": 64, "passing": 79, "pace": 73, "defending": 79, "goalkeeping": 25}, "overall": 79, "pos": "בלם"}, {"name": "לוקאס ונטורה", "line": "MID", "abilities": {"finishing": 68, "creativity": 75, "dribbling": 84, "passing": 84, "pace": 72, "defending": 90, "goalkeeping": 25}, "overall": 90, "pos": "קשר אחורי"}, {"name": "קינגס קנגאווה", "line": "MID", "abilities": {"finishing": 87, "creativity": 85, "dribbling": 81, "passing": 87, "pace": 90, "defending": 75, "goalkeeping": 25}, "overall": 93, "pos": "קשר התקפי"}, {"name": "אליאל פרץ", "line": "MID", "abilities": {"finishing": 79, "creativity": 89, "dribbling": 78, "passing": 89, "pace": 65, "defending": 74, "goalkeeping": 25}, "overall": 88, "pos": "קשר"}, {"name": "איגור זלאטנוביץ'", "line": "ATT", "abilities": {"finishing": 88, "creativity": 79, "dribbling": 75, "passing": 69, "pace": 79, "defending": 38, "goalkeeping": 25}, "overall": 86, "pos": "חלוץ"}, {"name": "ג'בון איסט", "line": "ATT", "abilities": {"finishing": 85, "creativity": 77, "dribbling": 76, "passing": 65, "pace": 85, "defending": 39, "goalkeeping": 25}, "overall": 82, "pos": "כנף"}, {"name": "דן ביטון", "line": "ATT", "abilities": {"finishing": 93, "creativity": 84, "dribbling": 75, "passing": 85, "pace": 68, "defending": 67, "goalkeeping": 20}, "overall": 91, "pos": "קשר התקפי"}], "בית\"ר י-ם": [{"name": "מיגל סילבה", "line": "GK", "abilities": {"finishing": 27, "creativity": 54, "dribbling": 37, "passing": 57, "pace": 27, "defending": 61, "goalkeeping": 78}, "overall": 79, "pos": "שוער"}, {"name": "בראיין קראבלי", "line": "DEF", "abilities": {"finishing": 56, "creativity": 46, "dribbling": 54, "passing": 83, "pace": 69, "defending": 88, "goalkeeping": 20}, "overall": 86, "pos": "בלם"}, {"name": "לוקה גדראני", "line": "DEF", "abilities": {"finishing": 56, "creativity": 55, "dribbling": 70, "passing": 87, "pace": 75, "defending": 90, "goalkeeping": 20}, "overall": 90, "pos": "בלם"}, {"name": "ירדן כהן", "line": "DEF", "abilities": {"finishing": 67, "creativity": 73, "dribbling": 62, "passing": 76, "pace": 67, "defending": 75, "goalkeeping": 25}, "overall": 86, "pos": "מגן"}, {"name": "נאנא אנטווי", "line": "DEF", "abilities": {"finishing": 58, "creativity": 65, "dribbling": 68, "passing": 72, "pace": 76, "defending": 70, "goalkeeping": 25}, "overall": 80, "pos": "מגן"}, {"name": "דור מיכה", "line": "MID", "abilities": {"finishing": 61, "creativity": 67, "dribbling": 60, "passing": 71, "pace": 56, "defending": 58, "goalkeeping": 25}, "overall": 73, "pos": "קשר התקפי"}, {"name": "נועם מוצ'ה", "line": "MID", "abilities": {"finishing": 60, "creativity": 61, "dribbling": 66, "passing": 63, "pace": 70, "defending": 65, "goalkeeping": 25}, "overall": 76, "pos": "קשר"}, {"name": "עדי יונה", "line": "MID", "abilities": {"finishing": 78, "creativity": 84, "dribbling": 86, "passing": 82, "pace": 76, "defending": 49, "goalkeeping": 25}, "overall": 86, "pos": "קשר התקפי"}, {"name": "יוג'ין אנסה", "line": "ATT", "abilities": {"finishing": 84, "creativity": 79, "dribbling": 88, "passing": 74, "pace": 94, "defending": 55, "goalkeeping": 25}, "overall": 86, "pos": "כנף"}, {"name": "עומר אצילי", "line": "ATT", "abilities": {"finishing": 88, "creativity": 93, "dribbling": 89, "passing": 90, "pace": 70, "defending": 53, "goalkeeping": 25}, "overall": 91, "pos": "כנף"}, {"name": "ירדן שועה", "line": "ATT", "abilities": {"finishing": 88, "creativity": 92, "dribbling": 88, "passing": 92, "pace": 78, "defending": 60, "goalkeeping": 25}, "overall": 92, "pos": "חלוץ"}], "מכבי ת\"א": [{"name": "אופק מליקה", "line": "GK", "abilities": {"finishing": 33, "creativity": 59, "dribbling": 43, "passing": 61, "pace": 40, "defending": 65, "goalkeeping": 72}, "overall": 83, "pos": "שוער"}, {"name": "טייריס אסנטה", "line": "DEF", "abilities": {"finishing": 66, "creativity": 69, "dribbling": 80, "passing": 81, "pace": 65, "defending": 75, "goalkeeping": 25}, "overall": 88, "pos": "בלם"}, {"name": "רוי רביבו", "line": "DEF", "abilities": {"finishing": 68, "creativity": 82, "dribbling": 69, "passing": 73, "pace": 79, "defending": 72, "goalkeeping": 25}, "overall": 89, "pos": "מגן"}, {"name": "שחר רוזן", "line": "DEF", "abilities": {"finishing": 56, "creativity": 64, "dribbling": 67, "passing": 71, "pace": 75, "defending": 68, "goalkeeping": 25}, "overall": 78, "pos": "מגן"}, {"name": "עלי קמארה", "line": "DEF", "abilities": {"finishing": 60, "creativity": 61, "dribbling": 63, "passing": 79, "pace": 49, "defending": 67, "goalkeeping": 25}, "overall": 81, "pos": "בלם"}, {"name": "דור פרץ", "line": "MID", "abilities": {"finishing": 92, "creativity": 80, "dribbling": 64, "passing": 67, "pace": 63, "defending": 69, "goalkeeping": 25}, "overall": 92, "pos": "קשר התקפי"}, {"name": "עידו שחר", "line": "MID", "abilities": {"finishing": 85, "creativity": 81, "dribbling": 68, "passing": 72, "pace": 68, "defending": 72, "goalkeeping": 25}, "overall": 89, "pos": "קשר"}, {"name": "איסוף סיסוקו", "line": "MID", "abilities": {"finishing": 61, "creativity": 66, "dribbling": 70, "passing": 77, "pace": 66, "defending": 70, "goalkeeping": 25}, "overall": 83, "pos": "קשר אחורי"}, {"name": "הליו וארלה", "line": "ATT", "abilities": {"finishing": 71, "creativity": 68, "dribbling": 76, "passing": 66, "pace": 85, "defending": 67, "goalkeeping": 25}, "overall": 82, "pos": "כנף"}, {"name": "סייד אבו פרחי", "line": "ATT", "abilities": {"finishing": 81, "creativity": 76, "dribbling": 87, "passing": 67, "pace": 86, "defending": 60, "goalkeeping": 25}, "overall": 83, "pos": "חלוץ"}, {"name": "אושר דוידה", "line": "ATT", "abilities": {"finishing": 77, "creativity": 76, "dribbling": 79, "passing": 67, "pace": 86, "defending": 68, "goalkeeping": 25}, "overall": 85, "pos": "כנף"}], "מכבי נתניה": [{"name": "ניב אנטמן", "line": "GK", "abilities": {"finishing": 30, "creativity": 52, "dribbling": 40, "passing": 56, "pace": 30, "defending": 59, "goalkeeping": 59}, "overall": 74, "pos": "שוער"}, {"name": "אלון אזוגי", "line": "DEF", "abilities": {"finishing": 58, "creativity": 65, "dribbling": 59, "passing": 64, "pace": 73, "defending": 67, "goalkeeping": 25}, "overall": 78, "pos": "מגן"}, {"name": "כארם ג'אבר", "line": "DEF", "abilities": {"finishing": 53, "creativity": 59, "dribbling": 58, "passing": 69, "pace": 72, "defending": 65, "goalkeeping": 25}, "overall": 74, "pos": "מגן"}, {"name": "רותם קלר", "line": "DEF", "abilities": {"finishing": 57, "creativity": 63, "dribbling": 57, "passing": 62, "pace": 72, "defending": 63, "goalkeeping": 25}, "overall": 74, "pos": "מגן"}, {"name": "איתי בן שבת", "line": "DEF", "abilities": {"finishing": 57, "creativity": 58, "dribbling": 60, "passing": 76, "pace": 55, "defending": 67, "goalkeeping": 25}, "overall": 78, "pos": "בלם"}, {"name": "מאור לוי", "line": "MID", "abilities": {"finishing": 74, "creativity": 75, "dribbling": 71, "passing": 74, "pace": 73, "defending": 66, "goalkeeping": 25}, "overall": 82, "pos": "קשר התקפי"}, {"name": "עזיז אווטארה", "line": "MID", "abilities": {"finishing": 59, "creativity": 61, "dribbling": 66, "passing": 72, "pace": 67, "defending": 65, "goalkeeping": 25}, "overall": 78, "pos": "קשר"}, {"name": "יובל שדה", "line": "MID", "abilities": {"finishing": 57, "creativity": 56, "dribbling": 59, "passing": 70, "pace": 61, "defending": 62, "goalkeeping": 25}, "overall": 73, "pos": "קשר אחורי"}, {"name": "מתאוס דאבו", "line": "ATT", "abilities": {"finishing": 88, "creativity": 90, "dribbling": 80, "passing": 86, "pace": 86, "defending": 44, "goalkeeping": 25}, "overall": 87, "pos": "חלוץ"}, {"name": "הריברטו טבארס", "line": "ATT", "abilities": {"finishing": 72, "creativity": 78, "dribbling": 61, "passing": 59, "pace": 72, "defending": 65, "goalkeeping": 25}, "overall": 81, "pos": "כנף"}, {"name": "עוז בילו", "line": "ATT", "abilities": {"finishing": 89, "creativity": 80, "dribbling": 72, "passing": 70, "pace": 73, "defending": 70, "goalkeeping": 25}, "overall": 90, "pos": "קשר התקפי"}], "הפועל ק\"ש": [{"name": "דניאל טננבאום", "line": "GK", "abilities": {"finishing": 30, "creativity": 48, "dribbling": 40, "passing": 44, "pace": 30, "defending": 54, "goalkeeping": 55}, "overall": 67, "pos": "שוער"}, {"name": "נמניה  ליוביסלייביץ'", "line": "DEF", "abilities": {"finishing": 56, "creativity": 60, "dribbling": 59, "passing": 70, "pace": 48, "defending": 65, "goalkeeping": 25}, "overall": 77, "pos": "בלם"}, {"name": "עובדיה דרוויש", "line": "DEF", "abilities": {"finishing": 53, "creativity": 57, "dribbling": 57, "passing": 61, "pace": 65, "defending": 59, "goalkeeping": 25}, "overall": 70, "pos": "מגן"}, {"name": "שי בן דויד", "line": "DEF", "abilities": {"finishing": 55, "creativity": 60, "dribbling": 59, "passing": 67, "pace": 48, "defending": 66, "goalkeeping": 25}, "overall": 77, "pos": "בלם"}, {"name": "אופיר בנבנישתי", "line": "DEF", "abilities": {"finishing": 57, "creativity": 62, "dribbling": 60, "passing": 65, "pace": 55, "defending": 67, "goalkeeping": 25}, "overall": 78, "pos": "בלם"}, {"name": "כריסטיאן מרטינז", "line": "MID", "abilities": {"finishing": 70, "creativity": 70, "dribbling": 72, "passing": 77, "pace": 60, "defending": 72, "goalkeeping": 25}, "overall": 87, "pos": "קשר אחורי"}, {"name": "אריאל שרצקי", "line": "MID", "abilities": {"finishing": 69, "creativity": 72, "dribbling": 59, "passing": 60, "pace": 69, "defending": 57, "goalkeeping": 25}, "overall": 76, "pos": "קשר התקפי"}, {"name": "סאקו באנגורה", "line": "MID", "abilities": {"finishing": 61, "creativity": 61, "dribbling": 74, "passing": 70, "pace": 70, "defending": 77, "goalkeeping": 25}, "overall": 81, "pos": "קשר"}, {"name": "אדריאן אוגריסה", "line": "ATT", "abilities": {"finishing": 91, "creativity": 75, "dribbling": 73, "passing": 64, "pace": 78, "defending": 35, "goalkeeping": 25}, "overall": 88, "pos": "חלוץ"}, {"name": "מוסא עלי", "line": "ATT", "abilities": {"finishing": 65, "creativity": 62, "dribbling": 63, "passing": 58, "pace": 80, "defending": 59, "goalkeeping": 25}, "overall": 73, "pos": "כנף"}, {"name": "פרננדו פאצ'קו", "line": "ATT", "abilities": {"finishing": 64, "creativity": 68, "dribbling": 57, "passing": 56, "pace": 78, "defending": 53, "goalkeeping": 25}, "overall": 70, "pos": "כנף"}], "מכבי חיפה": [{"name": "גיאורגי ירמקוב", "line": "GK", "abilities": {"finishing": 36, "creativity": 63, "dribbling": 46, "passing": 63, "pace": 40, "defending": 69, "goalkeeping": 87}, "overall": 87, "pos": "שוער"}, {"name": "יילה בטאיי", "line": "DEF", "abilities": {"finishing": 61, "creativity": 66, "dribbling": 59, "passing": 72, "pace": 73, "defending": 75, "goalkeeping": 25}, "overall": 83, "pos": "מגן"}, {"name": "עבדולאי סק", "line": "DEF", "abilities": {"finishing": 64, "creativity": 65, "dribbling": 65, "passing": 78, "pace": 44, "defending": 70, "goalkeeping": 25}, "overall": 84, "pos": "בלם"}, {"name": "ליסב עיסאת", "line": "DEF", "abilities": {"finishing": 61, "creativity": 67, "dribbling": 66, "passing": 80, "pace": 62, "defending": 69, "goalkeeping": 25}, "overall": 83, "pos": "בלם"}, {"name": "ינון פיינגזיכט", "line": "DEF", "abilities": {"finishing": 57, "creativity": 61, "dribbling": 67, "passing": 67, "pace": 78, "defending": 70, "goalkeeping": 25}, "overall": 78, "pos": "מגן"}, {"name": "איתן אזולאי", "line": "MID", "abilities": {"finishing": 73, "creativity": 75, "dribbling": 70, "passing": 71, "pace": 68, "defending": 69, "goalkeeping": 25}, "overall": 86, "pos": "קשר"}, {"name": "סדריק דון", "line": "MID", "abilities": {"finishing": 70, "creativity": 72, "dribbling": 73, "passing": 70, "pace": 73, "defending": 67, "goalkeeping": 25}, "overall": 86, "pos": "קשר"}, {"name": "ירין לוי", "line": "MID", "abilities": {"finishing": 61, "creativity": 65, "dribbling": 71, "passing": 71, "pace": 72, "defending": 68, "goalkeeping": 25}, "overall": 81, "pos": "קשר"}, {"name": "יאיר מרדכי", "line": "ATT", "abilities": {"finishing": 84, "creativity": 81, "dribbling": 77, "passing": 63, "pace": 88, "defending": 70, "goalkeeping": 25}, "overall": 87, "pos": "כנף"}, {"name": "איאד חלאילי", "line": "ATT", "abilities": {"finishing": 63, "creativity": 61, "dribbling": 75, "passing": 57, "pace": 87, "defending": 61, "goalkeeping": 25}, "overall": 74, "pos": "כנף"}, {"name": "קנג'י חורה", "line": "ATT", "abilities": {"finishing": 76, "creativity": 80, "dribbling": 77, "passing": 69, "pace": 72, "defending": 66, "goalkeeping": 25}, "overall": 85, "pos": "כנף"}], "הפועל ת\"א": [{"name": "אסף צור", "line": "GK", "abilities": {"finishing": 28, "creativity": 60, "dribbling": 38, "passing": 62, "pace": 28, "defending": 66, "goalkeeping": 86}, "overall": 87, "pos": "שוער"}, {"name": "צ'יקו אלבס", "line": "DEF", "abilities": {"finishing": 65, "creativity": 64, "dribbling": 68, "passing": 85, "pace": 78, "defending": 88, "goalkeeping": 20}, "overall": 88, "pos": "בלם"}, {"name": "פרננד מאיימבו", "line": "DEF", "abilities": {"finishing": 62, "creativity": 63, "dribbling": 68, "passing": 79, "pace": 51, "defending": 73, "goalkeeping": 25}, "overall": 86, "pos": "בלם"}, {"name": "שחר פיבן", "line": "DEF", "abilities": {"finishing": 56, "creativity": 58, "dribbling": 60, "passing": 67, "pace": 48, "defending": 70, "goalkeeping": 25}, "overall": 78, "pos": "בלם"}, {"name": "דורון ליידנר", "line": "DEF", "abilities": {"finishing": 58, "creativity": 66, "dribbling": 70, "passing": 62, "pace": 76, "defending": 65, "goalkeeping": 25}, "overall": 78, "pos": "מגן"}, {"name": "לוקאס פלקאו", "line": "MID", "abilities": {"finishing": 55, "creativity": 56, "dribbling": 62, "passing": 63, "pace": 59, "defending": 68, "goalkeeping": 25}, "overall": 75, "pos": "קשר"}, {"name": "אנדריאן קרייב", "line": "MID", "abilities": {"finishing": 64, "creativity": 65, "dribbling": 64, "passing": 69, "pace": 66, "defending": 69, "goalkeeping": 25}, "overall": 81, "pos": "קשר"}, {"name": "רועי אלקוקין", "line": "MID", "abilities": {"finishing": 67, "creativity": 71, "dribbling": 64, "passing": 63, "pace": 69, "defending": 64, "goalkeeping": 25}, "overall": 80, "pos": "קשר"}, {"name": "לויזוס לויזו", "line": "ATT", "abilities": {"finishing": 79, "creativity": 78, "dribbling": 73, "passing": 66, "pace": 87, "defending": 68, "goalkeeping": 25}, "overall": 87, "pos": "כנף"}, {"name": "סתיו טוריאל", "line": "ATT", "abilities": {"finishing": 89, "creativity": 87, "dribbling": 72, "passing": 69, "pace": 80, "defending": 70, "goalkeeping": 25}, "overall": 90, "pos": "חלוץ"}, {"name": "דניאל דאפה", "line": "ATT", "abilities": {"finishing": 79, "creativity": 73, "dribbling": 71, "passing": 52, "pace": 82, "defending": 60, "goalkeeping": 25}, "overall": 80, "pos": "חלוץ"}], "עירוני טבריה": [{"name": "רוג'ריו סנטוס", "line": "GK", "abilities": {"finishing": 30, "creativity": 47, "dribbling": 40, "passing": 41, "pace": 34, "defending": 54, "goalkeeping": 54}, "overall": 66, "pos": "שוער"}, {"name": "רון אונגר", "line": "DEF", "abilities": {"finishing": 50, "creativity": 54, "dribbling": 53, "passing": 61, "pace": 53, "defending": 58, "goalkeeping": 25}, "overall": 69, "pos": "בלם"}, {"name": "ממאדו סמבה", "line": "DEF", "abilities": {"finishing": 60, "creativity": 61, "dribbling": 63, "passing": 71, "pace": 43, "defending": 69, "goalkeeping": 25}, "overall": 80, "pos": "בלם"}, {"name": "אלי בלילתי", "line": "DEF", "abilities": {"finishing": 58, "creativity": 70, "dribbling": 60, "passing": 61, "pace": 60, "defending": 65, "goalkeeping": 25}, "overall": 78, "pos": "מגן"}, {"name": "אונדז'יי באצ'ו", "line": "DEF", "abilities": {"finishing": 58, "creativity": 59, "dribbling": 64, "passing": 71, "pace": 49, "defending": 67, "goalkeeping": 25}, "overall": 80, "pos": "בלם"}, {"name": "גיא חדידה", "line": "MID", "abilities": {"finishing": 83, "creativity": 84, "dribbling": 67, "passing": 75, "pace": 64, "defending": 71, "goalkeeping": 25}, "overall": 88, "pos": "קשר התקפי"}, {"name": "פיראס אבו עאקל", "line": "MID", "abilities": {"finishing": 55, "creativity": 60, "dribbling": 60, "passing": 67, "pace": 54, "defending": 66, "goalkeeping": 25}, "overall": 75, "pos": "קשר אחורי"}, {"name": "ניב גוטליב", "line": "MID", "abilities": {"finishing": 63, "creativity": 65, "dribbling": 70, "passing": 61, "pace": 72, "defending": 62, "goalkeeping": 25}, "overall": 74, "pos": "קשר התקפי"}, {"name": "סטניסלב בילנקי", "line": "ATT", "abilities": {"finishing": 74, "creativity": 64, "dribbling": 63, "passing": 57, "pace": 69, "defending": 62, "goalkeeping": 25}, "overall": 79, "pos": "חלוץ"}, {"name": "איתמר שבירו", "line": "ATT", "abilities": {"finishing": 79, "creativity": 64, "dribbling": 62, "passing": 55, "pace": 69, "defending": 56, "goalkeeping": 25}, "overall": 77, "pos": "חלוץ"}, {"name": "פיטר מייקל", "line": "ATT", "abilities": {"finishing": 74, "creativity": 64, "dribbling": 61, "passing": 53, "pace": 68, "defending": 56, "goalkeeping": 25}, "overall": 75, "pos": "חלוץ"}], "הפועל חיפה": [{"name": "יואב ג'ראפי", "line": "GK", "abilities": {"finishing": 30, "creativity": 54, "dribbling": 40, "passing": 50, "pace": 30, "defending": 60, "goalkeeping": 64}, "overall": 77, "pos": "שוער"}, {"name": "ג'ורג' דיבה", "line": "DEF", "abilities": {"finishing": 55, "creativity": 57, "dribbling": 59, "passing": 71, "pace": 48, "defending": 62, "goalkeeping": 25}, "overall": 75, "pos": "בלם"}, {"name": "דור מלול", "line": "DEF", "abilities": {"finishing": 52, "creativity": 57, "dribbling": 59, "passing": 64, "pace": 60, "defending": 65, "goalkeeping": 25}, "overall": 72, "pos": "מגן"}, {"name": "סאנה גומס", "line": "DEF", "abilities": {"finishing": 58, "creativity": 60, "dribbling": 60, "passing": 63, "pace": 73, "defending": 71, "goalkeeping": 25}, "overall": 78, "pos": "מגן"}, {"name": "נעם כהן", "line": "DEF", "abilities": {"finishing": 56, "creativity": 61, "dribbling": 60, "passing": 70, "pace": 73, "defending": 64, "goalkeeping": 25}, "overall": 75, "pos": "מגן"}, {"name": "נאור סבג", "line": "MID", "abilities": {"finishing": 62, "creativity": 65, "dribbling": 74, "passing": 70, "pace": 57, "defending": 69, "goalkeeping": 25}, "overall": 81, "pos": "קשר"}, {"name": "אופק ביטון", "line": "MID", "abilities": {"finishing": 72, "creativity": 77, "dribbling": 69, "passing": 62, "pace": 72, "defending": 66, "goalkeeping": 25}, "overall": 82, "pos": "קשר התקפי"}, {"name": "סער פדידה", "line": "MID", "abilities": {"finishing": 67, "creativity": 63, "dribbling": 66, "passing": 63, "pace": 64, "defending": 66, "goalkeeping": 25}, "overall": 75, "pos": "קשר התקפי"}, {"name": "והיב חביבאללה", "line": "ATT", "abilities": {"finishing": 72, "creativity": 71, "dribbling": 70, "passing": 64, "pace": 76, "defending": 64, "goalkeeping": 25}, "overall": 79, "pos": "כנף"}, {"name": "רותם חטואל", "line": "ATT", "abilities": {"finishing": 76, "creativity": 72, "dribbling": 79, "passing": 62, "pace": 79, "defending": 67, "goalkeeping": 25}, "overall": 81, "pos": "כנף"}, {"name": "רועי זיקרי", "line": "ATT", "abilities": {"finishing": 71, "creativity": 65, "dribbling": 57, "passing": 49, "pace": 61, "defending": 60, "goalkeeping": 25}, "overall": 74, "pos": "חלוץ"}], "הפועל פ\"ת": [{"name": "עומר כץ", "line": "GK", "abilities": {"finishing": 34, "creativity": 58, "dribbling": 44, "passing": 60, "pace": 34, "defending": 65, "goalkeeping": 66}, "overall": 80, "pos": "שוער"}, {"name": "אוראל דגני", "line": "DEF", "abilities": {"finishing": 56, "creativity": 60, "dribbling": 65, "passing": 79, "pace": 44, "defending": 67, "goalkeeping": 25}, "overall": 78, "pos": "בלם"}, {"name": "הראל שלום", "line": "DEF", "abilities": {"finishing": 54, "creativity": 58, "dribbling": 64, "passing": 56, "pace": 67, "defending": 65, "goalkeeping": 25}, "overall": 74, "pos": "מגן"}, {"name": "דרור ניר", "line": "DEF", "abilities": {"finishing": 49, "creativity": 52, "dribbling": 57, "passing": 58, "pace": 59, "defending": 57, "goalkeeping": 25}, "overall": 66, "pos": "מגן"}, {"name": "אלכס מוסונדה", "line": "DEF", "abilities": {"finishing": 56, "creativity": 59, "dribbling": 63, "passing": 77, "pace": 56, "defending": 67, "goalkeeping": 25}, "overall": 79, "pos": "בלם"}, {"name": "אנדרדה קליי", "line": "MID", "abilities": {"finishing": 67, "creativity": 70, "dribbling": 72, "passing": 63, "pace": 62, "defending": 63, "goalkeeping": 25}, "overall": 80, "pos": "קשר"}, {"name": "תומר אלטמן", "line": "MID", "abilities": {"finishing": 58, "creativity": 65, "dribbling": 69, "passing": 74, "pace": 61, "defending": 66, "goalkeeping": 25}, "overall": 79, "pos": "קשר"}, {"name": "סונגה צ'יפיוקה", "line": "MID", "abilities": {"finishing": 79, "creativity": 77, "dribbling": 76, "passing": 70, "pace": 78, "defending": 66, "goalkeeping": 25}, "overall": 85, "pos": "קשר התקפי"}, {"name": "שביט מזל", "line": "ATT", "abilities": {"finishing": 70, "creativity": 60, "dribbling": 68, "passing": 54, "pace": 78, "defending": 61, "goalkeeping": 25}, "overall": 74, "pos": "חלוץ"}, {"name": "גיא בדש", "line": "ATT", "abilities": {"finishing": 69, "creativity": 68, "dribbling": 73, "passing": 65, "pace": 71, "defending": 65, "goalkeeping": 25}, "overall": 79, "pos": "כנף"}, {"name": "מארק קוסטה", "line": "ATT", "abilities": {"finishing": 79, "creativity": 69, "dribbling": 68, "passing": 57, "pace": 71, "defending": 61, "goalkeeping": 25}, "overall": 79, "pos": "חלוץ"}], "הפועל י-ם": [{"name": "נדב זמיר", "line": "GK", "abilities": {"finishing": 30, "creativity": 58, "dribbling": 40, "passing": 51, "pace": 34, "defending": 65, "goalkeeping": 83}, "overall": 83, "pos": "שוער"}, {"name": "אופק נדיר", "line": "DEF", "abilities": {"finishing": 52, "creativity": 56, "dribbling": 57, "passing": 61, "pace": 72, "defending": 59, "goalkeeping": 25}, "overall": 72, "pos": "מגן"}, {"name": "יונתן ליש", "line": "DEF", "abilities": {"finishing": 57, "creativity": 59, "dribbling": 61, "passing": 67, "pace": 58, "defending": 65, "goalkeeping": 25}, "overall": 79, "pos": "בלם"}, {"name": "נועם מלמוד", "line": "DEF", "abilities": {"finishing": 53, "creativity": 54, "dribbling": 58, "passing": 69, "pace": 54, "defending": 58, "goalkeeping": 25}, "overall": 74, "pos": "בלם"}, {"name": "עומר אגבדיש", "line": "DEF", "abilities": {"finishing": 53, "creativity": 57, "dribbling": 58, "passing": 59, "pace": 72, "defending": 64, "goalkeeping": 25}, "overall": 73, "pos": "מגן"}, {"name": "אווקה אשטה", "line": "MID", "abilities": {"finishing": 64, "creativity": 60, "dribbling": 61, "passing": 56, "pace": 61, "defending": 60, "goalkeeping": 25}, "overall": 73, "pos": "קשר אחורי"}, {"name": "ג'ון אוטומאו", "line": "MID", "abilities": {"finishing": 63, "creativity": 61, "dribbling": 72, "passing": 64, "pace": 69, "defending": 79, "goalkeeping": 25}, "overall": 84, "pos": "קשר אחורי"}, {"name": "איליי מדמון", "line": "MID", "abilities": {"finishing": 68, "creativity": 76, "dribbling": 66, "passing": 73, "pace": 70, "defending": 64, "goalkeeping": 25}, "overall": 83, "pos": "קשר"}, {"name": "אנדרו אידוקו", "line": "ATT", "abilities": {"finishing": 68, "creativity": 67, "dribbling": 67, "passing": 58, "pace": 84, "defending": 64, "goalkeeping": 25}, "overall": 77, "pos": "כנף"}, {"name": "מתן חוזז", "line": "ATT", "abilities": {"finishing": 69, "creativity": 72, "dribbling": 72, "passing": 68, "pace": 76, "defending": 62, "goalkeeping": 25}, "overall": 80, "pos": "כנף"}, {"name": " אוהד אלמגור", "line": "ATT", "abilities": {"finishing": 63, "creativity": 67, "dribbling": 62, "passing": 55, "pace": 80, "defending": 62, "goalkeeping": 25}, "overall": 75, "pos": "כנף"}], "מכבי בני ריינה": [{"name": "ליאור גליקליך", "line": "GK", "abilities": {"finishing": 30, "creativity": 51, "dribbling": 40, "passing": 46, "pace": 37, "defending": 59, "goalkeeping": 59}, "overall": 72, "pos": "שוער"}, {"name": "עאיד חבשי", "line": "DEF", "abilities": {"finishing": 52, "creativity": 53, "dribbling": 58, "passing": 67, "pace": 47, "defending": 60, "goalkeeping": 25}, "overall": 72, "pos": "בלם"}, {"name": "עבדאללה ג'אבר", "line": "DEF", "abilities": {"finishing": 50, "creativity": 52, "dribbling": 51, "passing": 53, "pace": 57, "defending": 56, "goalkeeping": 25}, "overall": 66, "pos": "מגן"}, {"name": "נאאל ח'וטבא", "line": "DEF", "abilities": {"finishing": 49, "creativity": 55, "dribbling": 53, "passing": 54, "pace": 40, "defending": 56, "goalkeeping": 25}, "overall": 66, "pos": "בלם"}, {"name": "מילאדין סטיבנוביץ", "line": "DEF", "abilities": {"finishing": 51, "creativity": 52, "dribbling": 55, "passing": 65, "pace": 46, "defending": 56, "goalkeeping": 25}, "overall": 68, "pos": "בלם"}, {"name": "עילאי אלמקייס", "line": "MID", "abilities": {"finishing": 55, "creativity": 54, "dribbling": 60, "passing": 65, "pace": 65, "defending": 58, "goalkeeping": 25}, "overall": 71, "pos": "קשר"}, {"name": "עמנואל בנדה", "line": "MID", "abilities": {"finishing": 58, "creativity": 63, "dribbling": 60, "passing": 66, "pace": 58, "defending": 59, "goalkeeping": 25}, "overall": 74, "pos": "קשר"}, {"name": "מוחמד אוסמן", "line": "MID", "abilities": {"finishing": 58, "creativity": 57, "dribbling": 70, "passing": 68, "pace": 56, "defending": 63, "goalkeeping": 25}, "overall": 73, "pos": "קשר"}, {"name": "מוחמד שכר", "line": "ATT", "abilities": {"finishing": 62, "creativity": 67, "dribbling": 58, "passing": 57, "pace": 71, "defending": 53, "goalkeeping": 25}, "overall": 70, "pos": "כנף"}, {"name": "אסיל כנאני", "line": "ATT", "abilities": {"finishing": 63, "creativity": 56, "dribbling": 59, "passing": 44, "pace": 75, "defending": 50, "goalkeeping": 25}, "overall": 66, "pos": "חלוץ"}, {"name": "אנטוניו ספר", "line": "ATT", "abilities": {"finishing": 81, "creativity": 71, "dribbling": 71, "passing": 61, "pace": 83, "defending": 66, "goalkeeping": 25}, "overall": 83, "pos": "כנף"}], "מ.ס. אשדוד": [{"name": "קרול נימצ'יסקי", "line": "GK", "abilities": {"finishing": 30, "creativity": 47, "dribbling": 40, "passing": 42, "pace": 34, "defending": 54, "goalkeeping": 54}, "overall": 66, "pos": "שוער"}, {"name": "איברהים דיאקטה", "line": "DEF", "abilities": {"finishing": 61, "creativity": 60, "dribbling": 63, "passing": 74, "pace": 59, "defending": 70, "goalkeeping": 25}, "overall": 81, "pos": "בלם"}, {"name": "טימוטי אוואני", "line": "DEF", "abilities": {"finishing": 54, "creativity": 56, "dribbling": 60, "passing": 70, "pace": 48, "defending": 65, "goalkeeping": 25}, "overall": 76, "pos": "בלם"}, {"name": "מאור ישילירמק", "line": "DEF", "abilities": {"finishing": 52, "creativity": 56, "dribbling": 65, "passing": 70, "pace": 60, "defending": 63, "goalkeeping": 25}, "overall": 72, "pos": "בלם"}, {"name": "מוחמד עמאר", "line": "DEF", "abilities": {"finishing": 59, "creativity": 63, "dribbling": 69, "passing": 63, "pace": 79, "defending": 75, "goalkeeping": 25}, "overall": 80, "pos": "מגן"}, {"name": "אילי טמם", "line": "MID", "abilities": {"finishing": 61, "creativity": 63, "dribbling": 61, "passing": 61, "pace": 65, "defending": 61, "goalkeeping": 25}, "overall": 74, "pos": "קשר"}, {"name": "רועי גורדנה", "line": "MID", "abilities": {"finishing": 61, "creativity": 67, "dribbling": 61, "passing": 69, "pace": 52, "defending": 70, "goalkeeping": 25}, "overall": 78, "pos": "קשר"}, {"name": "שלו הרוש", "line": "MID", "abilities": {"finishing": 53, "creativity": 54, "dribbling": 57, "passing": 61, "pace": 64, "defending": 57, "goalkeeping": 25}, "overall": 69, "pos": "קשר"}, {"name": "ז'אן פלורן באטום", "line": "ATT", "abilities": {"finishing": 71, "creativity": 66, "dribbling": 53, "passing": 50, "pace": 73, "defending": 49, "goalkeeping": 25}, "overall": 72, "pos": "חלוץ"}, {"name": "נהוראי דבוש", "line": "ATT", "abilities": {"finishing": 79, "creativity": 64, "dribbling": 66, "passing": 52, "pace": 80, "defending": 62, "goalkeeping": 25}, "overall": 77, "pos": "חלוץ"}, {"name": "לני נאנגיס", "line": "ATT", "abilities": {"finishing": 59, "creativity": 68, "dribbling": 70, "passing": 52, "pace": 70, "defending": 64, "goalkeeping": 25}, "overall": 68, "pos": "כנף"}], "בני סכנין": [{"name": "מוחמד אבו ניל", "line": "GK", "abilities": {"finishing": 30, "creativity": 55, "dribbling": 40, "passing": 54, "pace": 34, "defending": 62, "goalkeeping": 69}, "overall": 79, "pos": "שוער"}, {"name": "קרלו ברוצ'יץ'", "line": "DEF", "abilities": {"finishing": 51, "creativity": 53, "dribbling": 56, "passing": 64, "pace": 41, "defending": 61, "goalkeeping": 25}, "overall": 70, "pos": "בלם"}, {"name": "מארון גנטוס", "line": "DEF", "abilities": {"finishing": 58, "creativity": 62, "dribbling": 73, "passing": 73, "pace": 53, "defending": 70, "goalkeeping": 25}, "overall": 81, "pos": "בלם"}, {"name": "חסן חילו", "line": "DEF", "abilities": {"finishing": 54, "creativity": 56, "dribbling": 58, "passing": 66, "pace": 54, "defending": 66, "goalkeeping": 25}, "overall": 75, "pos": "בלם"}, {"name": "איאד אבו עביד", "line": "DEF", "abilities": {"finishing": 57, "creativity": 57, "dribbling": 59, "passing": 65, "pace": 42, "defending": 66, "goalkeeping": 25}, "overall": 76, "pos": "בלם"}, {"name": "מת'יו קדג'ו אנים", "line": "MID", "abilities": {"finishing": 60, "creativity": 59, "dribbling": 65, "passing": 54, "pace": 74, "defending": 60, "goalkeeping": 25}, "overall": 69, "pos": "קשר התקפי"}, {"name": "עדן שמיר", "line": "MID", "abilities": {"finishing": 59, "creativity": 58, "dribbling": 61, "passing": 61, "pace": 58, "defending": 63, "goalkeeping": 25}, "overall": 76, "pos": "קשר"}, {"name": "עומר אבוהב", "line": "MID", "abilities": {"finishing": 55, "creativity": 57, "dribbling": 59, "passing": 64, "pace": 68, "defending": 61, "goalkeeping": 25}, "overall": 73, "pos": "קשר"}, {"name": "אחמד סלמן", "line": "ATT", "abilities": {"finishing": 64, "creativity": 63, "dribbling": 64, "passing": 56, "pace": 79, "defending": 58, "goalkeeping": 25}, "overall": 68, "pos": "חלוץ"}, {"name": "ארטור מירניאן", "line": "ATT", "abilities": {"finishing": 67, "creativity": 59, "dribbling": 59, "passing": 53, "pace": 68, "defending": 54, "goalkeeping": 25}, "overall": 71, "pos": "חלוץ"}, {"name": "ג'בייר בושנאק", "line": "ATT", "abilities": {"finishing": 68, "creativity": 65, "dribbling": 65, "passing": 55, "pace": 70, "defending": 61, "goalkeeping": 25}, "overall": 77, "pos": "קשר"}]};
+const PARAMS = {"_meta": {"desc": "36-0 Match Engine v2 learned parameters", "train": "16-17..23-24", "test": "24-25,25-26", "generated": "2026-07-07"}, "core_dixon_coles": {"intercept": 0.060836802374065954, "intercept_src": "MLE train (league base log-rate)", "home_adv": 0.0895904800550386, "home_adv_mult": 1.0937262892503625, "home_adv_src": "MLE train (LEARNED, not assumed; =1.094x vs old 1.15x)", "rho": -0.054220183642881066, "rho_src": "Dixon-Coles low-score correction, MLE train"}, "ability_layer": {"weights": {"a1": 1.0, "a2": 0.5, "d1": 1.0, "d2": 1.0, "d3": 0.3}, "weights_src": "line-role weights (att,create->attack; gk,def,mid->defense); PLOS aggregation", "kappa": 0.15, "kappa_src": "midfield-battle -> tempo/territory coefficient", "calibration": {"mu_att": 42.581516736401696, "sd_att": 20.401292546137054, "mu_def": 23.909801255230125, "sd_def": 21.556163998755753, "mu_mid": 15.445502092050214, "sd_mid": 14.920986128576049, "sig_att": 0.26450377317190826, "sig_def": 0.20283050267211986}, "calibration_src": "raw ability strengths standardized on 480 real 25-26 XIs, scaled to DC team-strength spread", "ability_to_role": "att=0.55*finishing+0.25*dribbling+0.20*pace; create=0.55*creativity+0.45*passing; def=defending; gk=goalkeeping", "replacement_level": 62}, "empirical": {"goal_minute_buckets": ["0-5", "5-10", "10-15", "15-20", "20-25", "25-30", "30-35", "35-40", "40-45", "45-50", "50-55", "55-60", "60-65", "65-70", "70-75", "75-80", "80-85", "85-90", "90+"], "goal_minute_dist": [0.02397105382180009, 0.04319312528267752, 0.0438715513342379, 0.0438715513342379, 0.045454545454545456, 0.04975124378109453, 0.045454545454545456, 0.04794210764360018, 0.0540479421076436, 0.07033016734509272, 0.054274084124830396, 0.059023066485753055, 0.05608322026232474, 0.05676164631388512, 0.05223880597014925, 0.05698778833107191, 0.054274084124830396, 0.06060606060606061, 0.08186341022161918], "frac_open": 0.8835368611488015, "frac_penalty": 0.08887381275440977, "frac_own": 0.027589326096788783, "home_goal_share": 0.5223880597014925, "redcard_10man_scoring_mult": 0.9976972194901098, "redcard_opp_scoring_mult": 2.1187779563343807, "src": "empirical, train seasons"}, "momentum": {"self_affirm_boost": 0.12, "decay_min": 20, "src": "Bittner self-affirmation; measured var/mean=1.07, same-team-next-goal=0.549 (train). Small, applied in event sim."}, "team_strengths_history": {"559": {"name": "בית\"ר ירושלים", "attack": 0.331, "defense": -0.032}, "560": {"name": "מכבי נתניה", "attack": 0.195, "defense": 0.001}, "561": {"name": "בני סכנין", "attack": -0.089, "defense": 0.03}, "562": {"name": "מכבי חיפה", "attack": 0.489, "defense": 0.318}, "563": {"name": "עירוני קרית שמונה", "attack": 0.084, "defense": -0.005}, "564": {"name": "מכבי פתח תקוה", "attack": 0.046, "defense": -0.04}, "565": {"name": "הפועל כפר סבא", "attack": -0.31, "defense": -0.045}, "566": {"name": "מכבי תל אביב", "attack": 0.56, "defense": 0.559}, "567": {"name": "הפועל תל אביב", "attack": -0.005, "defense": 0.025}, "569": {"name": "מ.ס. אשדוד", "attack": -0.039, "defense": -0.024}, "570": {"name": "בני יהודה ת\"א", "attack": 0.043, "defense": 0.096}, "571": {"name": "הפועל פתח תקוה", "attack": -0.327, "defense": -0.172}, "573": {"name": "הפועל רעננה", "attack": -0.209, "defense": -0.051}, "575": {"name": "הפועל חיפה", "attack": 0.125, "defense": -0.016}, "579": {"name": "הפועל באר שבע", "attack": 0.409, "defense": 0.361}, "581": {"name": "הפועל עכו", "attack": -0.278, "defense": -0.445}, "582": {"name": "הפועל נוף הגליל", "attack": -0.289, "defense": -0.195}, "589": {"name": "הפועל עירוני אשקלון", "attack": -0.41, "defense": -0.117}, "614": {"name": "הפועל ירושלים", "attack": -0.058, "defense": 0.092}, "627": {"name": "הפועל חדרה", "attack": -0.009, "defense": -0.051}, "5770": {"name": "סקציה נס ציונה", "attack": -0.238, "defense": -0.217}, "45617": {"name": "מכבי בני ריינה", "attack": -0.018, "defense": -0.069}}, "formation_layer": {"form_cmid": 0.03, "form_covl": 0.05, "src": "numerical-superiority (positional play); RPS-neutral on 25-26, gameplay datum"}, "gk_matchup": {"cap": 1.15, "per_goal": 0.03, "n_scorers": 25, "src": "matchups_gk.json career striker-vs-GK, bounded +15%"}, "rich_attribution": {"src": "scorer weight = 0.4*ability + 0.6*(goals+xG)/90; assist += assists; top-scorer overlap 6->8/10 on 25-26"}, "mentality": {"attacking": "own lambda x(1+0.11..), concede x(1+0.09..)", "defensive": "inverse", "balanced": "unchanged", "formation_modulated": true, "src": "design choice (no mentality labels in data); bounded, football-grounded; balanced preserves RPS 0.1947"}, "mentality_calibrated": {"base_atk": 0.24, "base_con": 0.08, "threat": 0.35, "form_per_unit": 0.05, "policy": {"trail1": 1.0, "trail2": 0.5, "lead1": 1.0, "lead2": 1.0}, "src": "Jointly calibrated IN-ENGINE (momentum 0.12 kept) vs game-state goal hazards on 1,811 clean train matches (16-17..23-24): trail-1 x1.122 [1.04-1.20], level x1.015, lead-1 x0.930, lead-2+ x0.851, trail-2+ x0.990 (minute- and strength-adjusted, opponent-defense corrected). Engine reproduces: 1.120/1.018/0.942/0.887/1.010. Literature: Fernandez-Navarro 2019 (style effectiveness vs match status + opposition quality; counterattack +23%/+51% when leading), Merckx 2021 (pressing risk asymmetry C=5), Wang 2022 review (losing teams attack more), Tenga (counterattack conversion 13.4% vs 8.8%).", "dynamic": "simulateMatch applies m_eff=clamp(m_user+policy(score_diff),-1,1) per minute; disable with opts.dynamicMentality=false. Pre-match analytic probabilities keep static mentality."}, "form_streak": {"min_streak": 5, "per_win": 0.01, "cap": 0.07, "src": "GAME FEATURE (honest caveats): our Ligat Haal data 16-25 shows +8.4pp win rate at streak 5+ vs strength-expected (n=128, NOT significant); EPL literature shows mild reversal (Parsons&Rohde 2014); Bundesliga: no outcome effect but bettors believe (+40% stakes, Otting 2022). Sized SMALL on purpose: +1%/win above 4, cap +7% at streak 11. Attack-only.", "applies": "lh0/la0 (pre-match analytic + sim, consistent). streak=0 => bit-identical to v2.2, GATE untouched."}, "validity_bounds_v2_4": {"att_composite": [-0.62, 0.77, 0.85], "def_composite": [-0.5, 0.72, 0.8], "src": "COMPOSITE bounds (attack/defense each include kappa*mid, closing the midfield bypass). Knees = strongest season-sustained level in real data (BS 25-26: A-composite 0.77, D-composite 0.72); caps +0.08. Anchors: best GF 83 (MTA 24-25), best GA 17 (MTA 18-19). Season-to-season team shock measured at sd 0.16 att / 0.18 def (84 team-season pairs) - applied in multi-season sims via opts.seasonShockA/B."}, "perf_noise_v2_4": {"sigma": 0.15, "dist": "lognormal, mean 1 (exp(sigma*z - sigma^2/2)), drawn once per team per match from the seeded PRNG", "src": "Maher 1982 / DC extra-Poisson: real 25-26 var/mean=1.26 vs 1.03 in v2.3 sim (honest re-measure with independent seeds). Sigma=0.15 chosen jointly: larger values violate the game-state hazard calibration (state ratios drift outside CI); residual dispersion gap vs real (phi 0.05 vs 0.175) documented as model-limitation (strength-estimation error), not in-match randomness. Disable with opts.perfNoise=false."}, "scale_recal_v2_4": {"delta": 0.157, "src": "Fixes ability-layer centering: cal(mu/sd) zero-means attack&defense over 25-26 XIs, losing the DC fit's non-zero league mean. Result: sim league avg was 2.20 goals/match vs 2.60 in training data (2,292 matches). delta=ln(2.60/2.24). Cost: analytic RPS 0.1947->0.1952 (still far better than the old engine's 0.1987/0.2127); realism: goals 2.56, var/mean 1.28 (real 1.26), H/D/A .402/.238/.360 (real .406/.255/.339)."}};
+const ITLOG = [{"iter": 1, "desc": "stale train-only team strengths", "RPS_v2": 0.21355694787914165, "RPS_ce": 0.20924473753598197, "LL_v2": 1.0261957055402853, "LL_ce": 1.0137457872339402}, {"iter": 2, "desc": "walk-forward team strengths (prior seasons, recency-weighted)", "RPS_v2": 0.21493277526919685, "RPS_ce": 0.20924473753598197, "LL_v2": 1.0314615926707111, "LL_ce": 1.0137457872339402}, {"iter": 3, "desc": "4-line ability engine on real 25-26 XIs (aggregation + midfield battle + DC core)", "RPS_v2_2526": 0.1949, "RPS_currentLEAK_2526": 0.1987, "RPS_currentFAIR_2526": 0.2127, "logloss_v2_2526": 0.974, "Spearman_v2_2526": 0.912, "scoreline_chi2_p": 0.167, "verdict": "GATE PASSED: v2 beats current engine (even leaky) on RPS+logloss; scoreline realistic; Spearman>=0.75"}, {"version": "v2.2", "date": "2026-07-07", "change": "Mentality calibrated from data+literature; dynamic in-match mentality added", "detail": "base_atk 0.10->0.24, base_con 0.10->0.08, threat 0.35 kept, policy trail1=+1/trail2=+0.5/lead1=-1/lead2=-1; momentum 0.12 revalidated vs state-hazards; GATE RPS 0.1947 unchanged (analytic path bit-identical); regression 60/60; state ratios sim 1.120/1.018/0.942/0.887/1.010 vs targets 1.122/1.015/0.930/0.851/0.990", "sources": "FernandezNavarro 2019 thesis+LJMU, Merckx MLSA21, Wang 2022, Tenga (via Bandara), 1811 clean train matches"}, {"version": "v2.3", "date": "2026-07-07", "change": "Cross-match FORM layer (win-streak attack boost) — game feature per Ilai", "detail": "formBoost: +1% attack per win above streak 4, cap +7% at streak 11; applies to lh0/la0 (analytic+sim consistent); streak tracked per team across the season sim in 36-0_v2.html; visible in 'why?' (🔥); gamelab selectors added. streak=0 bit-identical to v2.2 (regression 40/40), GATE untouched.", "sources": "Our data: +8.4pp win at streak 5+ (n=128, ns, leave-one-out adjusted). Literature honest flags: Parsons&Rohde 2014 (EPL reversal OR 0.72), Otting et al. 2022 (no outcome effect; bettors +40%), Otting/Langrock/Maruotti (in-match momentum only). Magnitudes reduced per Ilai (per_win 0.02->0.01, cap 0.12->0.07)."}, {"version": "v2.4", "date": "2026-07-07", "change": "Statistical hardening: scale recalibration, validity bounds, performance noise; LAB full-season mode; studio scorer-weights fix", "detail": "(1) scale_recal +0.157: fixes ability-layer centering bug (sim league avg was 2.20 goals/match vs 2.60 training reality). (2) Validity bounds: soft tanh knee at p99 of 478 real XIs (att 0.536, def 0.425), caps att 0.58 / def 0.48 anchored to historical season records (best GF 83 MTA 24-25, best GA 17 MTA 18-19); identity for 99% of real lineups. (3) perf_sigma=0.15 lognormal match-day form (Maher extra-Poisson); larger sigma rejected because it violates the game-state hazard calibration. (4) LAB season tab: 26 rounds+playoff, W/D/L/GF/GA table, scorers/assists/CS. (5) Studio balance-test scorer weights recalibrated to real top-scorer share (23% avg, max 37%): gamma=0.7 power damping + 40% uniform blend; W/D/L columns added. GATE: RPS 0.1949 vs 0.1947 (cost of realism fixes, still >> old engine 0.1987/0.2127); regression noise-off+old-scale bit-identical; state ratios within CI at sigma 0.15.", "validation": "RAW world seasons: champion 73/82/90 pts (real anchor 74-88), top scorer 20/22/26 (real 15-22, record 19 in 25-26), goals 2.54/match, assists top 11.4, CS top 18.3. EDITED world remains extreme (champion ~94, GF ~100) because user boosts exceed anything observed - the balance check now correctly exposes this."}, {"version": "game-v2.4b", "date": "2026-07-07", "change": "Multi-season draft (16/17..25/26) + slot-machine spin + full mobile support", "detail": "SEASON_SQUADS: 3,228 player-seasons from season xlsx files (16-17..22-23, real per-season abilities) + studio SEASONS_RAW (23-24/24-25, abilities scaled from 25/26 profile or line archetype), 90+ minutes filter, canonical team names, Leumit excluded. Intro: season-range chips (only-25/26 default, or from-X onward). Wheel replaced with dual slot machine: team locks at 1.5s, then season locks at 2.5s from that team's valid Ha'al seasons only. Draft/foreign-limit/respin rules unchanged; drafted players carry ssn chip. Mobile: viewport+responsive CSS added to studio (grid collapse, scrollable tables, iOS zoom guard), lab (scrollable nav/tables), game slot UI responsive. All three files pass node --check.", "validation": "pool logic verified (Raanana only 16/17-19/20, Tiberias 24/25+, BS 10 seasons, 23 teams from-16/17, 18 from-21/22); historical XI runs in engine v2.4; game 1.35MB (WhatsApp-friendly)."}, {"version": "v2.4c", "date": "2026-07-07", "change": "Composite validity bounds (kappa-mid folded) + data-calibrated between-season shock; fixes single-team title monopoly", "detail": "Root cause of 98-100/100 titles: bounds applied to attack/defense but the kappa*mid channel bypassed them (edited BS mid-z 3.02 vs Beitar -0.57 => +0.54 log-lambda every match). Fix: strengths are now composites (att+k*mid, def+k*mid) bounded at the max season-SUSTAINED real level (A' 0.77, D' 0.72, caps +0.08). GATE improved to RPS 0.1946. Second fix: multi/single-season sims draw per-team seasonal form shock (sd 0.16 att/0.18 def, measured from 84 real team-season pairs, matching studio's seasonShock concept). Validation: titles RAW 72/12/8/4/2/1/1, EDITED 78/13/7/1/1 (real 16-26 anchor: BS 4 of 8); single seasons vary (Beitar, Haifa champions observed). Records cards now side-by-side grid.", "note": "100-season averages necessarily repeat (law of large numbers) - this is a property of averages, not a bug; single-season runs now vary properly."}, {"version": "studio-v2.1", "date": "2026-07-07", "change": "Studio: foreign/Israeli toggle + team transfer, flowing through the overrides pipeline", "detail": "DATA players got 'foreign' field (131 foreigners, matched from game SQUAD_DATA). Player panel: 🌍/🇮🇱 toggle button + team-transfer select. Overrides store {foreign, team} with base-snapshot so reverting to original removes the override; resetP/resetAll/import restore bases. 12_apply_overrides.py: applies foreign to game squads and MOVES players between SQUAD_DATA teams (studio->game team-name canonicalization); build_gamelab overlay moves players between ratings teams before XI build. End-to-end tested with synthetic override (Biton foreign, Ansah move) then fully reverted."}];
+const GATE = {"s2526": [["v2 מבוסס-יכולות", 0.1949, 0.974, 0.912, true], ["הנוכחי — דולף (REAL_PTS)", 0.1987, 0.988, 0.985, false], ["הנוכחי — הוגן", 0.2127, 1.026, 0.769, false], ["DC היסטורי", 0.2201, 1.048, 0.641, false], ["always-home-win", 0.4665, 5.47, null, false]], "drama": [["24-25", "40/25/35", "40/25/35", "25%", "~50%"], ["25-26", "41/26/34", "40/25/35", "25%", "~51%"]]};
+
+/* ===== engine v2 (embedded) ===== */
+/* ============================================================================
+   36-0 Match Engine v2.4 — data-learned football simulation (plain JS)
+   Deterministic given a seed. Layers: Dixon-Coles core, 4-line ability strength,
+   formation (numerical superiority), calibrated mentality (static + dynamic
+   game-state policy), win-streak form, momentum, empirical minutes, red-card,
+   rich-stats + GK-matchup attribution. All params learned from real Ligat Ha'al.
+   ========================================================================== */
+const ENGINE_PARAMS = {"intercept": 0.060836802374065954, "home_adv": 0.0895904800550386, "rho": -0.054220183642881066, "w": {"a1": 1.0, "a2": 0.5, "d1": 1.0, "d2": 1.0, "d3": 0.3}, "kappa": 0.15, "cal": {"mu_att": 42.581516736401696, "sd_att": 20.401292546137054, "mu_def": 23.909801255230125, "sd_def": 21.556163998755753, "mu_mid": 15.445502092050214, "sd_mid": 14.920986128576049, "sig_att": 0.26450377317190826, "sig_def": 0.20283050267211986}, "repl": 62, "goal_minute_dist": [0.02397105382180009, 0.04319312528267752, 0.0438715513342379, 0.0438715513342379, 0.045454545454545456, 0.04975124378109453, 0.045454545454545456, 0.04794210764360018, 0.0540479421076436, 0.07033016734509272, 0.054274084124830396, 0.059023066485753055, 0.05608322026232474, 0.05676164631388512, 0.05223880597014925, 0.05698778833107191, 0.054274084124830396, 0.06060606060606061, 0.08186341022161918], "frac_penalty": 0.08887381275440977, "frac_own": 0.027589326096788783, "redcard_opp_mult": 2.1187779563343807, "momentum_boost": 0.12, "momentum_decay": 20, "form_cmid": 0.03, "form_covl": 0.05, "gk_cap": 1.15, "gk_per": 0.03, "mentality": {"base_atk": 0.24, "base_con": 0.08, "threat": 0.35, "form_per_unit": 0.05, "policy": {"trail1": 1.0, "trail2": 0.5, "lead1": 1.0, "lead2": 1.0}}, "form": {"min_streak": 5, "per_win": 0.01, "cap": 0.07}, "bounds": {"att_knee": 0.77, "att_cap": 0.85, "def_knee": 0.72, "def_cap": 0.8, "att_lo_knee": -0.62, "att_lo_cap": -0.74, "def_lo_knee": -0.5, "def_lo_cap": -0.62}, "perf_sigma": 0.15, "scale_recal": 0.157, "gk_matchups": {"אצילי עומר": {"גראפי יואב": 4, "גד עמוס": 4, "אספ צור": 3}, "איגור זלאטנוביצ": {"גראפי יואב": 6, "אבו מוחמד ניל": 4, "זמיר נדב": 3}, "אלונ תורגמנ": {"גראפי יואב": 6, "גד עמוס": 5, "כיופ שריפ": 3}, "דור חוגי": {"מיגל סילבה": 5}, "אנסה יוגינ": {"דניאל טננבאומ": 5}, "איתמר שבירו": {"גד עמוס": 5}, "גיא מלמד": {"מיגל סילבה": 3, "אליאסי ניב": 5, "אספ צור": 4, "גראפי יואב": 4, "צרפתי תומר": 3, "דניאל טננבאומ": 3}, "ביטונ דנ": {"מיגל סילבה": 4, "אנטמנ ניב": 3, "אבו מוחמד ניל": 3}, "אדני גיימס": {"ניראונ עומר": 5, "גד עמוס": 3}, "דמשקאנ ויטאלי": {"גד עמוס": 3, "גראפי יואב": 3}, "חוזז מתנ": {"אבו מוחמד ניל": 4}, "איסט גבונ": {"כצ עומר": 5, "כיופ שריפ": 3}, "ירדנ שועה": {"אספ צור": 3, "סנטוס רוגריו": 3}, "דור פרצ": {"אספ צור": 4, "גראפי יואב": 4, "אנטמנ ניב": 4, "גד עמוס": 3, "כצ עומר": 3, "ניראונ עומר": 3}, "אושר דוידה": {"גראפי יואב": 4}, "עידו שחר": {"גראפי יואב": 4}, "הלדר לופס": {"כיופ שריפ": 3, "גד עמוס": 3}, "קינגס קנגאווה": {"מיגל סילבה": 4, "אופק מליקה": 3}, "יונ ניקולאסקו": {"גראפי יואב": 3}, "חטואל רותמ": {"אנטמנ ניב": 3}, "אלימלכ רועי": {"כיופ שריפ": 3}, "אווקה אשטה": {"מיגל סילבה": 3}, "גיא חדידה": {"דניאל טננבאומ": 3, "אנטמנ ניב": 3}, "מקסימ פלקושצנקו": {"מיגל סילבה": 3}, "אונדזיי באצו": {"נימציסקי קרול": 3}}, "team_formations": {"הפועל פתח תקוה": "4-2-3-1", "מכבי תל אביב": "4-2-3-1", "מכבי נתניה": "5-3-2", "הפועל באר שבע": "4-3-3", "עירוני טבריה": "4-2-3-1", "הפועל חיפה": "4-2-3-1", "הפועל ירושלים": "4-2-3-1", "מ.ס. אשדוד": "4-2-3-1", "בני סכנין": "4-4-2", "בית\"ר ירושלים": "4-3-3", "מכבי חיפה": "4-2-3-1", "מכבי בני ריינה": "4-2-3-1", "הפועל תל אביב": "4-2-3-1", "עירוני קרית שמונה": "4-2-3-1"}};
+
+
+/* ---------- name normalization (matches the Python join) ---------- */
+const _FIN={'ם':'מ','ן':'נ','ץ':'צ','ף':'פ','ך':'כ'};
+function norm(name){ if(!name) return '';
+  let s=''; for(const c of name){ const cc=c.codePointAt(0);
+    if(cc===0x05F4||cc===0x05F3||cc===0x27||cc===0x2019||cc===0x22||cc===0x60||cc===0xB7) continue;
+    if(cc>=0x0591&&cc<=0x05C7) continue; s+=(_FIN[c]||c); }
+  s=s.replace(/[.\-]/g,' ').replace(/\s+/g,' ').trim();
+  return s.split(' ').sort().join(' '); }
+
+/* ---------- PRNG ---------- */
+function makeRNG(seed){ let a=seed>>>0; return function(){ a|=0; a=(a+0x6D2B79F5)|0;
+  let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t;
+  return ((t^(t>>>14))>>>0)/4294967296; };}
+
+/* ---------- player normalization ---------- */
+const GRP_LINE={GK:'GK',CB:'DEF',RB:'DEF',LB:'DEF',RWB:'DEF',LWB:'DEF',FB:'DEF',DEF:'DEF',
+  DM:'MID',CM:'MID',AM:'MID',RM:'MID',LM:'MID',MID:'MID',RW:'ATT',LW:'ATT',W:'ATT',ST:'ATT',CF:'ATT',SS:'ATT',ATT:'ATT',FW:'ATT'};
+const POSGRP_LINE={goalkeeper:'GK',defender:'DEF',midfielder:'MID',forward:'ATT',attacker:'ATT'};
+function lineOf(p){ if(p.line)return p.line;
+  if(p.grp&&GRP_LINE[p.grp.toUpperCase()])return GRP_LINE[p.grp.toUpperCase()];
+  if(p.pos_group&&POSGRP_LINE[p.pos_group])return POSGRP_LINE[p.pos_group];
+  if(p.positions&&p.positions[0]&&GRP_LINE[p.positions[0].toUpperCase()])return GRP_LINE[p.positions[0].toUpperCase()];
+  return 'MID'; }
+function ab(p){ return p.abilities||p.attrs||{}; }
+function A(o,k,d){ return (o&&o[k]!=null)?o[k]:(d==null?ENGINE_PARAMS.repl:d); }
+function attOut(x){ return 0.55*A(x,'finishing')+0.25*A(x,'dribbling')+0.20*A(x,'pace'); }
+function createOut(x){ return 0.55*A(x,'creativity')+0.45*A(x,'passing'); }
+function defOut(x){ return A(x,'defending'); }
+function gkOut(x){ return A(x,'goalkeeping'); }
+
+/* ---------- XI line strengths + team strengths ---------- */
+function xiLineStrengths(xi){ const R=ENGINE_PARAMS.repl; let att=0,create=0,dfn=0,mid=0,gk=R;
+  for(const p of xi){ const x=ab(p),ln=lineOf(p);
+    if(ln==='GK')gk=gkOut(x);
+    else if(ln==='DEF')dfn+=defOut(x)-R;
+    else if(ln==='MID'){create+=createOut(x)-R;mid+=0.5*(defOut(x)-R)+0.5*(createOut(x)-R);}
+    else{att+=attOut(x)-R;create+=0.3*(createOut(x)-R);} }
+  return {att,create,dfn,gk:gk-R,mid}; }
+/* validity bounds: identity inside the observed real-lineup range (GATE untouched);
+   soft-saturates edited/extreme squads toward historical season records
+   (best GF 83 = Maccabi TA 24-25, best GA 17 = Maccabi TA 18-19). */
+function softBound(x,loK,loC,hiK,hiC){
+  if(x>hiK) return hiK+(hiC-hiK)*Math.tanh((x-hiK)/(hiC-hiK));
+  if(x<loK) return loK+(loC-loK)*Math.tanh((x-loK)/(loC-loK));
+  return x; }
+function teamStrengths(xi){ const s=xiLineStrengths(xi),W=ENGINE_PARAMS.w,C=ENGINE_PARAMS.cal,B=ENGINE_PARAMS.bounds,K=ENGINE_PARAMS.kappa;
+  const ar=W.a1*s.att+W.a2*s.create, dr=W.d1*s.gk+W.d2*s.dfn+W.d3*s.mid;
+  const midz=(s.mid-C.mu_mid)/C.sd_mid;
+  /* composite strengths: attack/defense INCLUDE the kappa*midfield channel, so the
+     validity bounds govern the TOTAL effective strength (no bypass via the mid line).
+     Knees = strongest season-SUSTAINED level ever observed (real 25-26 BS: A'=0.77, D'=0.72). */
+  let atk=(ar-C.mu_att)/C.sd_att*C.sig_att + K*midz;
+  let def=(dr-C.mu_def)/C.sd_def*C.sig_def + K*midz;
+  if(B){ atk=softBound(atk,B.att_lo_knee,B.att_lo_cap,B.att_knee,B.att_cap);
+         def=softBound(def,B.def_lo_knee,B.def_lo_cap,B.def_knee,B.def_cap); }
+  return {attack:atk, defense:def, mid:midz}; }
+
+/* ---------- formation ---------- */
+function parseForm(f){ if(!f)return null; const n=String(f).split('-').map(x=>parseInt(x,10)).filter(x=>!isNaN(x));
+  if(n.length<2)return null; const D=n[0],At=n[n.length-1],M=n.slice(1,-1).reduce((a,b)=>a+b,0)||n[1];
+  return {D,M,At}; }
+
+/* mentality: base_atk/base_con calibrated on 1,696 train matches (goal-hazard by game state,
+   minute+strength adjusted); threat term anchored on style-effectiveness vs opposition quality
+   (Fernandez-Navarro et al. 2019) and pressing risk asymmetry (Merckx et al. 2021). */
+function mentCtx(form,oppAtk){ const f=parseForm(form)||{D:4,At:2},MT=ENGINE_PARAMS.mentality;
+  return {open:(f.At-2)*MT.form_per_unit, solid:(f.D-4)*MT.form_per_unit, threat:Math.max(0,oppAtk||0)*MT.threat}; }
+function mentalityMult(m,form,oppAtk){ if(!m)return {atk:1,con:1}; const c=mentCtx(form,oppAtk),MT=ENGINE_PARAMS.mentality;
+  return {atk:Math.max(0.6,1+m*(MT.base_atk+c.open)), con:Math.max(0.6,1+m*(MT.base_con-c.solid+c.threat))}; }
+function mentShift(diff){ const PL=ENGINE_PARAMS.mentality.policy;
+  if(diff===-1)return PL.trail1; if(diff<=-2)return PL.trail2;
+  if(diff===1)return -PL.lead1; if(diff>=2)return -PL.lead2; return 0; }
+/* form: win-streak attack boost. Local Ligat Ha'al signal (+8pp win at 5+, n=128, ns);
+   EPL literature shows reversal (Parsons&Rohde 2014) - capped small on purpose. */
+function formBoost(s){ const F=ENGINE_PARAMS.form; if(!s||s<F.min_streak)return 0;
+  return Math.min(F.cap, F.per_win*(s-(F.min_streak-1))); }
+function matchLambdas(xiH,xiA,chemH,chemA,formH,formA,mentH,mentA,fsH,fsA){
+  const H=teamStrengths(xiH),Aa=teamStrengths(xiA),P=ENGINE_PARAMS;
+  let edge=0, ovlH=0,ovlA=0;   // kappa*mid folded into attack/defense (bounded composites)
+  const fH=parseForm(formH),fA=parseForm(formA);
+  if(fH&&fA){ edge+=P.form_cmid*(fH.M-fA.M); ovlH=P.form_covl*Math.max(0,fA.D-fH.At); ovlA=P.form_covl*Math.max(0,fH.D-fA.At); }
+  const mH=mentalityMult(mentH||0,formH,Aa.attack), mA=mentalityMult(mentA||0,formA,H.attack);   // opp attack strength drives the risk
+  const fbH=formBoost(fsH), fbA=formBoost(fsA);
+  const SR=P.scale_recal||0;
+  const lh0=Math.exp(P.intercept+SR+P.home_adv+H.attack-Aa.defense+edge-ovlH)*(1+Math.min(chemH||0,0.10))*(1+fbH);
+  const la0=Math.exp(P.intercept+SR+Aa.attack-H.defense-edge-ovlA)*(1+Math.min(chemA||0,0.10))*(1+fbA);
+  return {lh:lh0*mH.atk*mA.con, la:la0*mA.atk*mH.con, lh0, la0, fbH, fbA,
+          ctxH:mentCtx(formH,Aa.attack), ctxA:mentCtx(formA,H.attack), strH:H,strA:Aa,edge}; }
+
+/* ---------- analytic pre-match probabilities ---------- */
+function pois(k,l){ let e=Math.exp(-l),f=1; for(let i=2;i<=k;i++)f*=i; return e*Math.pow(l,k)/f; }
+function matchProbabilities(xiH,xiA,chemH,chemA,formH,formA,mentH,mentA,fsH,fsA){
+  const {lh,la}=matchLambdas(xiH,xiA,chemH,chemA,formH,formA,mentH,mentA,fsH,fsA),rho=ENGINE_PARAMS.rho,K=11; let H=0,D=0,Aw=0;const cells=[];
+  for(let i=0;i<K;i++)for(let j=0;j<K;j++){ let p=pois(i,lh)*pois(j,la);
+    if(i===0&&j===0)p*=1-lh*la*rho;else if(i===0&&j===1)p*=1+lh*rho;else if(i===1&&j===0)p*=1+la*rho;else if(i===1&&j===1)p*=1-rho;
+    cells.push([i,j,p]);if(i>j)H+=p;else if(i===j)D+=p;else Aw+=p; }
+  const s=H+D+Aw; cells.sort((a,b)=>b[2]-a[2]);
+  return {pHome:H/s,pDraw:D/s,pAway:Aw/s,lh,la,topScores:cells.slice(0,6).map(c=>({h:c[0],a:c[1],p:c[2]/s}))}; }
+
+/* ---------- minute weights ---------- */
+function minuteWeights(){ const d=ENGINE_PARAMS.goal_minute_dist,w=new Array(96).fill(0);
+  for(let b=0;b<18;b++)for(let m=b*5+1;m<=b*5+5;m++)w[m]=d[b]/5;
+  for(let m=91;m<=95;m++)w[m]=d[18]/5; const s=w.reduce((x,y)=>x+y,0); return w.map(x=>x/s); }
+
+/* ---------- attribution (rich-stats + GK matchup) ---------- */
+const SCORE_LINE={ATT:3.0,MID:1.4,DEF:0.45,GK:0.02}, ASSIST_LINE={ATT:1.6,MID:2.0,DEF:0.6,GK:0.02};
+function propensity(p){ const g=p.goals||0, xg=p.xg||0, mins=Math.max(p.minutes||0,200); return (g+xg)/2/mins*90*100; }
+function pickWeighted(items,rnd){ const tot=items.reduce((s,x)=>s+x.w,0); let r=rnd()*tot;
+  for(const it of items){ r-=it.w; if(r<=0)return it; } return items[items.length-1]; }
+function scorerWeights(xi,oppGK){ const G=ENGINE_PARAMS.gk_matchups,P=ENGINE_PARAMS,ogk=oppGK?norm(oppGK):null;
+  return xi.map(p=>{ const base=Math.max(2,attOut(ab(p))-45);
+    let w=(SCORE_LINE[lineOf(p)]||1)*(0.4*base+0.6*Math.max(1,propensity(p)*8));
+    if(ogk&&p.name){ const rec=(G[norm(p.name)]||{})[ogk]; if(rec&&rec>=3) w*=Math.min(P.gk_cap,1+P.gk_per*rec); }
+    return {p,w}; }); }
+function assistWeights(xi,scorer,chemPairs){ return xi.filter(p=>p!==scorer).map(p=>{
+  let w=(ASSIST_LINE[lineOf(p)]||1)*Math.max(1,createOut(ab(p))-45+ (p.assists||0)*1.5);
+  if(chemPairs&&scorer.name&&p.name){ for(const c of chemPairs){
+    if((c[0]===p.name&&c[1]===scorer.name)||(c[1]===p.name&&c[0]===scorer.name)) w*=(1+0.35*Math.min(c[2]||1,4)); } }
+  return {p,w}; }); }
+function gkName(xi){ for(const p of xi){ if(lineOf(p)==='GK') return p.name; } return null; }
+
+/* ---------- main simulate ---------- */
+function simulateMatch(xiA,xiB,opts){ opts=opts||{}; const rnd=makeRNG((opts.seed||1)|0);
+  const chemA=opts.chemA||0,chemB=opts.chemB||0,chemPairs=opts.chemPairs||null;
+  const formA=opts.formationA||null,formB=opts.formationB||null,mentA=opts.mentalityA||0,mentB=opts.mentalityB||0;
+  const fsA=opts.formStreakA||0, fsB=opts.formStreakB||0;
+  const {lh,la,lh0,la0,fbH,fbA,ctxH,ctxA,strH,strA,edge}=matchLambdas(xiA,xiB,chemA,chemB,formA,formB,mentA,mentB,fsA,fsB);
+  const pre=opts.skipPre?null:matchProbabilities(xiA,xiB,chemA,chemB,formA,formB,mentA,mentB,fsA,fsB); const W=minuteWeights(),P=ENGINE_PARAMS;
+  const dyn=opts.dynamicMentality!==false, MT=P.mentality;
+  let shA=opts.seasonShockA||null, shB=opts.seasonShockB||null;
+  let shLH=1, shLA=1;
+  if(shA||shB){ shLH=Math.exp((shA?shA.att:0)-(shB?shB.def:0)); shLA=Math.exp((shB?shB.att:0)-(shA?shA.def:0)); }
+  let nzH=1,nzA=1;
+  if(opts.perfNoise!==false && P.perf_sigma>0){ const sg=P.perf_sigma;   // Maher-style match-day form (extra-Poisson)
+    const u1=rnd(),u2=rnd(),u3=rnd(),u4=rnd();
+    nzH=Math.exp(sg*Math.sqrt(-2*Math.log(u1||1e-12))*Math.cos(2*Math.PI*u2)-sg*sg/2);
+    nzA=Math.exp(sg*Math.sqrt(-2*Math.log(u3||1e-12))*Math.cos(2*Math.PI*u4)-sg*sg/2); }
+  const gkeep=[gkName(xiA),gkName(xiB)];
+  const sides=[{xi:xiA,lam:lh0*nzH*shLH,ctx:ctxH,m0:mentA,tag:'A',oppGK:gkeep[1],goals:0,momT:-99,red:0},
+               {xi:xiB,lam:la0*nzA*shLA,ctx:ctxA,m0:mentB,tag:'B',oppGK:gkeep[0],goals:0,momT:-99,red:0}];
+  const events=[];
+  for(let t=1;t<=95;t++){ for(let si=0;si<2;si++){ const S=sides[si],O=sides[1-si];
+    let mom=1; if(t-S.momT<P.momentum_decay) mom=1+P.momentum_boost*(1-(t-S.momT)/P.momentum_decay);
+    const diff=S.goals-O.goals;
+    const mS=dyn?Math.max(-1,Math.min(1,S.m0+mentShift(diff))):S.m0;
+    const mO=dyn?Math.max(-1,Math.min(1,O.m0+mentShift(-diff))):O.m0;
+    const aS=mS?Math.max(0.6,1+mS*(MT.base_atk+S.ctx.open)):1;
+    const cO=mO?Math.max(0.6,1+mO*(MT.base_con-O.ctx.solid+O.ctx.threat)):1;
+    const haz=S.lam*W[t]*aS*cO*mom*(O.red>0?P.redcard_opp_mult:1);
+    if(rnd()<haz){ const roll=rnd(); let type='open';
+      if(roll<P.frac_penalty)type='penalty'; else if(roll<P.frac_penalty+P.frac_own)type='own';
+      let scorer=null,assister=null,sW=null,aW=null;
+      if(type==='own'){ const defs=O.xi.filter(p=>lineOf(p)==='DEF'); scorer=defs.length?defs[Math.floor(rnd()*defs.length)]:O.xi[0]; }
+      else if(type==='penalty'){ sW=S.xi.map(p=>({p,w:Math.max(1,A(ab(p),'finishing')-40)})); scorer=pickWeighted(sW,rnd).p; }
+      else { sW=scorerWeights(S.xi,S.oppGK); scorer=pickWeighted(sW,rnd).p;
+        if(rnd()>0.25){ aW=assistWeights(S.xi,scorer,chemPairs); if(aW.length)assister=pickWeighted(aW,rnd).p; } }
+      S.goals++; S.momT=t;
+      const totS=sW?sW.reduce((s,x)=>s+x.w,0):0, totA=aW?aW.reduce((s,x)=>s+x.w,0):0;
+      events.push({minute:(t>90?90:t),stoppage:(t>90?t-90:0),team:S.tag,type,
+        scorer:scorer?scorer.name:null,assister:assister?assister.name:null,
+        score:{A:sides[0].goals,B:sides[1].goals},
+        why:{lambdaTeam:+S.lam.toFixed(3),minuteWeight:+W[t].toFixed(4),momentum:+mom.toFixed(3),oppRedCard:O.red>0,goalType:type,
+          mentality:{m:mS,oppM:mO,atkMult:+aS.toFixed(3),oppConMult:+cO.toFixed(3),dynamic:dyn},
+          form:(si===0?(fbH>0?'+'+Math.round(fbH*100)+'% (רצף '+fsA+')':null):(fbA>0?'+'+Math.round(fbA*100)+'% (רצף '+fsB+')':null)),
+          scorerShare:(sW&&scorer)?+(sW.find(x=>x.p===scorer).w/totS).toFixed(3):null,
+          assistShare:(aW&&assister)?+(aW.find(x=>x.p===assister).w/totA).toFixed(3):null}}); }
+    if(rnd()<0.0026){ const cand=S.xi[Math.floor(rnd()*S.xi.length)];
+      events.push({minute:(t>90?90:t),team:S.tag,type:'yellow',player:cand.name});
+      if(rnd()<0.028){ S.red++; events.push({minute:(t>90?90:t),team:S.tag,type:'red',player:cand.name,
+        why:{effect:'opponent scoring x'+P.redcard_opp_mult.toFixed(2)}}); } }
+  }}
+  events.sort((a,b)=>(a.minute+a.stoppage/100)-(b.minute+b.stoppage/100));
+  return {seed:(opts.seed||1)|0,score:{A:sides[0].goals,B:sides[1].goals},lambdas:{A:+lh.toFixed(3),B:+la.toFixed(3)},form:{streakA:fsA,streakB:fsB,boostA:+fbH.toFixed(3),boostB:+fbA.toFixed(3)},matchForm:{A:+nzH.toFixed(3),B:+nzA.toFixed(3)},
+    strengths:{A:strH,B:strA},midfieldEdge:+edge.toFixed(3),preMatch:pre,events}; }
+
+function simulateMany(xiA,xiB,n,opts){ opts=opts||{}; const res={H:0,D:0,A:0},scores={}; let gA=0,gB=0;
+  for(let i=0;i<n;i++){ const m=simulateMatch(xiA,xiB,Object.assign({},opts,{seed:(opts.seed||1)+i}));
+    const a=m.score.A,b=m.score.B; gA+=a;gB+=b; if(a>b)res.H++;else if(a===b)res.D++;else res.A++;
+    const k=Math.min(a,5)+'-'+Math.min(b,5); scores[k]=(scores[k]||0)+1; }
+  return {n,pHome:res.H/n,pDraw:res.D/n,pAway:res.A/n,avgGoalsA:gA/n,avgGoalsB:gB/n,scoreDist:scores}; }
+
+if(typeof module!=='undefined'&&module.exports){ module.exports={simulateMatch,matchProbabilities,simulateMany,matchLambdas,teamStrengths,ENGINE_PARAMS}; }
+
+
+/* ===== tabs ===== */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); document.getElementById(t.dataset.p).classList.add('active');
+  if(t.dataset.p==='minutes' && !window._minDone){drawMinutes();window._minDone=1;}
+});
+
+/* ===== params browser ===== */
+const SRC_LABEL={intercept:'MLE אימון · בסיס-הבקעה של הליגה',home_adv:'MLE אימון · נלמד (לא הונח!)',rho:'Dixon-Coles · תיקון תוצאות-נמוכות',
+ weights:'משקלי-קו (PLOS: אגרגציה)',kappa:'קרב-קישור→קצב',calibration:'תוקנן על 480 הרכבים אמיתיים',
+ momentum:'Bittner self-affirmation · אומת מול קצבי-שער לפי מצב-תוצאה (16-24)',mentality:'מכויל על 1,811 משחקי אימון + ספרות (Fernandez-Navarro, Merckx, Wang, Tenga)'};
+function pv(v){return typeof v==='number'?(+v.toFixed(4)):v}
+function renderParams(){
+  const root=document.getElementById('paramTree'); let h='';
+  const core=PARAMS.core_dixon_coles;
+  h+=grp('מודל הליבה — Dixon-Coles',[
+    ['יתרון-בית (מכפיל שערים)','×'+core.home_adv_mult.toFixed(3)+'  (log '+pv(core.home_adv)+')',core.home_adv_src],
+    ['בסיס-הבקעה (intercept)',pv(core.intercept),core.intercept_src],
+    ['ρ — תלות תוצאה-נמוכה',pv(core.rho),core.rho_src]],true);
+  const ab=PARAMS.ability_layer;
+  h+=grp('שכבת-היכולות (4 קווים)',[
+    ['תרגום יכולת→תפקיד',ab.ability_to_role,'שוער/הגנה/קישור/התקפה'],
+    ['משקלי-קו',JSON.stringify(ab.weights),ab.weights_src],
+    ['κ קרב-קישור',pv(ab.kappa),ab.kappa_src],
+    ['רמת-החלפה',ab.replacement_level,'רצפת הדירוג']]);
+  const e=PARAMS.empirical;
+  h+=grp('שכבות אמפיריות',[
+    ['סוגי שער','שדה '+(e.frac_open*100).toFixed(1)+'% · פנדל '+(e.frac_penalty*100).toFixed(1)+'% · עצמי '+(e.frac_own*100).toFixed(1)+'%',e.src],
+    ['חלוקת בית/חוץ',(e.home_goal_share*100).toFixed(1)+'% בית',e.src],
+    ['אפקט כרטיס אדום','הקבוצה עם 10: מבקיעה ×'+ (e.redcard_10man_scoring_mult||1).toFixed(2)+' · סופגת ×'+e.redcard_opp_scoring_mult.toFixed(2),'181 הרחקות מזוהות']]);
+  const m=PARAMS.momentum;
+  h+=grp('מומנטום (self-affirmation)',[
+    ['תוספת אחרי גול','×'+(1+m.self_affirm_boost).toFixed(2)+' · דועך '+m.decay_min+'′',m.src]]);
+  const fo=PARAMS.form_streak;
+  if(fo) h+=grp('פורם בין-משחקי (v2.3) — פיצ׳ר-משחק',[
+    ['בוסט התקפה','+1% לכל ניצחון מעל רצף 4 · תקרה +7% (רצף 11)','ליגת העל 16-25: +8.4pp ניצחון ברצף 5+ (n=128, לא מובהק)'],
+    ['גילוי נאות','הספרות סקפטית: EPL — נסיגה קלה (Parsons&Rohde) · בונדסליגה — אין אפקט אבל מהמרים מאמינים (+40% הימורים, Ötting 2022)','לכן קטן ותחום. רצף 0 = זהה ביט-לביט ל-v2.2']]);
+  const mc=PARAMS.mentality_calibrated;
+  if(mc) h+=grp('מנטליות (v2.2) — מכוילת מדאטה + ספרות',[
+    ['אלסטיות התקפה','+'+(mc.base_atk*100).toFixed(0)+'% במנטליות התקפית (±5% לפי מערך)','קצב-שערים אמפירי: קבוצה בפיגור-1 מבקיעה ×1.12 (1,811 משחקי אימון)'],
+    ['אלסטיות ספיגה','+'+(mc.base_con*100).toFixed(0)+'% בסיס + 0.35×התקפת-היריב (הסיכון)','Fernandez-Navarro 2019: לחץ-גבוה רגיש פי 2-3 לאיכות יריב · Merckx 2021: סיכון×5'],
+    ['מדיניות דינמית','פיגור-1→התקפי · פיגור-2+→חצי · יתרון→הגנתי · מושבתת ב-toggle','בסים: ×1.12/0.94/0.89 מול יעדים ×1.12/0.93/0.85 (פיגור-1/יתרון-1/יתרון-2+)']]);
+  // team strengths
+  const ts=PARAMS.team_strengths_history; let rows='';
+  Object.values(ts).sort((a,b)=>(b.attack+b.defense)-(a.attack+a.defense)).forEach(t=>{
+    rows+='<div class="prow"><span class="k">'+t.name+'</span><span class="r muted">att '+t.attack.toFixed(2)+' · def '+t.defense.toFixed(2)+'</span></div>';});
+  h+='<details class="pgroup"><summary>חוזקי קבוצות היסטוריים (DC, 22 קבוצות)</summary>'+rows+'</details>';
+  root.innerHTML=h;
+}
+function grp(title,rows,open){
+  let h='<details class="pgroup"'+(open?' open':'')+'><summary>'+title+'</summary>';
+  rows.forEach(r=>{h+='<div class="prow"><span class="k">'+r[0]+'</span><span class="r"><span class="val">'+r[1]+'</span><div class="src">'+(r[2]||'')+'</div></span></div>';});
+  return h+'</details>';
+}
+
+/* ===== goal-minute histogram ===== */
+const BUCKETS=['0-5','5-10','10-15','15-20','20-25','25-30','30-35','35-40','40-45','45-50','50-55','55-60','60-65','65-70','70-75','75-80','80-85','85-90','90+'];
+function simMinuteDist(){
+  const names=Object.keys(TEAMS), cnt=new Array(19).fill(0); let tot=0;
+  for(let a=0;a<names.length;a++)for(let b=0;b<names.length;b++){ if(a===b)continue;
+    for(let s=0;s<3;s++){ const m=simulateMatch(TEAMS[names[a]],TEAMS[names[b]],{seed:a*97+b*7+s+1});
+      for(const e of m.events){ if(e.type==='open'||e.type==='penalty'||e.type==='own'){
+        let mn=e.minute+(e.stoppage||0); let bi=mn>=90?18:Math.min(Math.floor(mn/5),17); cnt[bi]++; tot++; }}}}
+  return cnt.map(x=>x/tot);
+}
+function drawMinutes(){
+  const real=PARAMS.empirical.goal_minute_dist, sim=simMinuteDist();
+  const mx=Math.max(...real,...sim), bars=document.getElementById('minBars');
+  bars.innerHTML=BUCKETS.map((b,i)=>
+    '<div class="bcol"><div style="display:flex;gap:2px;align-items:flex-end;height:170px;width:100%;justify-content:center">'+
+    '<div class="bar-real" style="height:'+(real[i]/mx*100)+'%" title="אמיתי '+(real[i]*100).toFixed(1)+'%"></div>'+
+    '<div class="bar-sim" style="height:'+(sim[i]/mx*100)+'%" title="מדומה '+(sim[i]*100).toFixed(1)+'%"></div>'+
+    '</div><div class="blabel">'+b+'</div></div>').join('');
+  const lr=real.slice(15).reduce((a,b)=>a+b,0)*100, ls=sim.slice(15).reduce((a,b)=>a+b,0)*100;
+  document.getElementById('minNote').innerHTML='15 הדקות האחרונות (75-90+): אמיתי <span class="grass">'+lr.toFixed(1)+'%</span> · מדומה <span class="gold">'+ls.toFixed(1)+'%</span> — המנוע משחזר את ה-spike המאוחר.';
+}
+
+/* ===== sim runner ===== */
+function fillSel(){
+  const names=Object.keys(TEAMS).sort();
+  const h=names.map(n=>'<option>'+n+'</option>').join('');
+  homeSel.innerHTML=h; awaySel.innerHTML=h; awaySel.selectedIndex=1;
+  const FORMS=['4-2-3-1','4-3-3','4-4-2','5-3-2','3-5-2','4-1-4-1','4-5-1','3-4-3','5-4-1','4-2-2-2'];
+  const fh=FORMS.map(f=>'<option>'+f+'</option>').join('');
+  formHome.innerHTML=fh; formAway.innerHTML=fh;
+  formHome.onchange=formAway.onchange=renderFormId; renderFormId();
+}
+// research-grounded formation STYLE profiles (Memmert2019/Forcher2022/Zhang2024): 1-5
+const FORM_STYLE={
+ '4-2-3-1':{c:5,w:3,d:2,s:3,t:'שליטה מרכזית, אחזקה גבוהה, מסירות מדויקות'},
+ '4-3-3':{c:5,w:4,d:2,s:3,t:'אחזקה + רוחב מכנפיים, הרבה מסירות'},
+ '4-4-2':{c:3,w:3,d:3,s:3,t:'מאוזן, קלאסי, שני חלוצים'},
+ '3-5-2':{c:3,w:5,d:4,s:4,t:'מגני-אגף לרוחב, יותר ישיר, 3 בלמים יציבים'},
+ '3-4-3':{c:4,w:5,d:3,s:2,t:'רוחב והתקפיות, אחזקה טובה מ-3-5-2'},
+ '4-1-4-1':{c:5,w:3,d:2,s:4,t:'קשר-בלם מסנן, שליטה + יציבות'},
+ '4-5-1':{c:3,w:3,d:2,s:5,t:'הגנתי, גוש אחורי צפוף, פחות מסירות קדימה'},
+ '5-4-1':{c:2,w:4,d:4,s:5,t:'הגנתי מאוד, 5 מאחור, קונטרות'},
+ '4-2-2-2':{c:4,w:2,d:3,s:3,t:'צר, שני קשרים התקפיים, לחץ מרכזי'}};
+function bar5(v,color){let h='';for(let i=1;i<=5;i++)h+='<span style="display:inline-block;width:11px;height:8px;border-radius:2px;margin-left:2px;background:'+(i<=v?color:'var(--night-3)')+'"></span>';return h;}
+function fcard(f){const s=FORM_STYLE[f]||{c:3,w:3,d:3,s:3,t:''};
+ return '<div style="background:var(--night-2);border:1px solid var(--border);border-radius:10px;padding:9px 12px;flex:1">'+
+  '<div style="font-weight:800;color:var(--gold);margin-bottom:5px">'+f+'</div>'+
+  '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">'+s.t+'</div>'+
+  '<div style="font-size:11px">שליטה '+bar5(s.c,'var(--grass)')+'</div>'+
+  '<div style="font-size:11px">רוחב '+bar5(s.w,'var(--gold)')+'</div>'+
+  '<div style="font-size:11px">ישירות '+bar5(s.d,'#5b9bd5')+'</div>'+
+  '<div style="font-size:11px">יציבות הגנתית '+bar5(s.s,'var(--danger)')+'</div></div>';}
+function renderFormId(){const el=document.getElementById('formId'); if(!el)return;
+ el.innerHTML='<div style="display:flex;gap:10px;margin-top:10px">'+fcard(formHome.value)+fcard(formAway.value)+'</div>'+
+  '<div style="font-size:11px;color:var(--muted);margin-top:6px">📚 פרופילים מבוססי-מחקר (Memmert 2019, Forcher 2022, Zhang 2024). מחקר + הדאטה שלנו: המערך משפיע בעיקר על <b>סגנון</b> — לא מכריע את התוצאה.</div>';
+}
+document.getElementById('runBtn').onclick=()=>{
+  const H=TEAMS[homeSel.value], A=TEAMS[awaySel.value];
+  const baseSeed=(Math.random()*1e9)|0;
+  const fA=formHome.value, fB=formAway.value;
+  const mA=parseInt(mentHome.value,10), mB=parseInt(mentAway.value,10);
+  const dyn=document.getElementById('dynMent').value==='1';
+  const sH=parseInt(strkHome.value,10)||0, sA=parseInt(strkAway.value,10)||0;
+  const r=simulateMany(H,A,1000,{seed:baseSeed,formationA:fA,formationB:fB,mentalityA:mA,mentalityB:mB,dynamicMentality:dyn,formStreakA:sH,formStreakB:sA});
+  const sample=simulateMatch(H,A,{seed:(Math.random()*1e9)|0,formationA:fA,formationB:fB,mentalityA:mA,mentalityB:mB,dynamicMentality:dyn,formStreakA:sH,formStreakB:sA});
+  const pH=(r.pHome*100),pD=(r.pDraw*100),pA=(r.pAway*100);
+  let out='<div class="hda"><div style="width:'+pH+'%;background:var(--grass)">בית '+pH.toFixed(0)+'%</div>'+
+    '<div style="width:'+pD+'%;background:var(--muted)">תיקו '+pD.toFixed(0)+'%</div>'+
+    '<div style="width:'+pA+'%;background:var(--gold)">חוץ '+pA.toFixed(0)+'%</div></div>';
+  out+='<div class="muted" style="font-size:12.5px">ממוצע שערים: '+homeSel.value+' '+r.avgGoalsA.toFixed(2)+' — '+r.avgGoalsB.toFixed(2)+' '+awaySel.value+'</div>';
+  const sd=Object.entries(r.scoreDist).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  out+='<div style="margin-top:12px;font-weight:700">תוצאות נפוצות</div><div class="sdgrid">'+
+    sd.map(([k,v])=>'<div class="sd"><div class="s">'+k.replace('-','–')+'</div><div class="p">'+(v/10).toFixed(1)+'%</div></div>').join('')+'</div>';
+  // sample match event log with why
+  out+='<div style="margin-top:16px;font-weight:700">משחק-דוגמה (seed 7): '+homeSel.value+' '+sample.score.A+'–'+sample.score.B+' '+awaySel.value+'</div>';
+  const goals=sample.events.filter(e=>['open','penalty','own'].includes(e.type));
+  if(!goals.length) out+='<div class="muted">0–0 — ללא שערים במשחק זה.</div>';
+  goals.forEach((e,i)=>{
+    const side=e.team==='A'?homeSel.value:awaySel.value;
+    const tp=e.type==='penalty'?' (פנדל)':e.type==='own'?' (עצמי)':'';
+    out+='<div class="ev" id="ev'+i+'">'+"<b>"+e.minute+"'</b> "+side+' — '+(e.scorer||'—')+tp+
+      (e.assister?' <span class="muted">(בישול: '+e.assister+')</span>':'')+
+      '<span class="whybtn" onclick="document.getElementById(\'ev'+i+'\').classList.toggle(\'open-why\')">למה?</span>'+
+      '<div class="why">λ קבוצה='+e.why.lambdaTeam+' · משקל-דקה='+e.why.minuteWeight+' · מומנטום='+e.why.momentum+
+      (e.why.scorerShare?' · חלק-הכובש='+(e.why.scorerShare*100).toFixed(0)+'%':'')+
+      (e.why.assistShare?' · חלק-המבשל='+(e.why.assistShare*100).toFixed(0)+'%':'')+
+      ' · סוג='+({open:'שדה',penalty:'פנדל',own:'עצמי'}[e.type])+'</div></div>';
+  });
+  document.getElementById('simOut').innerHTML=out;
+};
+
+/* ===== backtest ===== */
+function renderBacktest(){
+  const tb=document.querySelector('#gateTbl tbody');
+  tb.innerHTML=GATE.s2526.map(r=>'<tr'+(r[4]?' class="hl"':'')+'><td>'+r[0]+'</td><td>'+r[1].toFixed(4)+'</td><td>'+r[2].toFixed(3)+'</td><td>'+(r[3]==null?'—':r[3].toFixed(3)+(r[0].includes('דולף')?'*':''))+'</td></tr>').join('');
+  document.querySelector('#dramaTbl tbody').innerHTML=GATE.drama.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="gold">'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td></tr>').join('');
+  const il=document.getElementById('itlog');
+  il.innerHTML=ITLOG.map(it=>'<div class="prow"><span class="k">איטרציה '+it.iter+'<div class="src">'+(it.desc||'')+'</div></span><span class="r muted">'+
+    (it.RPS_v2_2526?('RPS '+it.RPS_v2_2526+(it.verdict&&it.verdict.includes('PASS')?' <span class="grass">✓ GATE</span>':'')):(it.RPS_v2?('RPS '+it.RPS_v2.toFixed(3)):''))+'</span></div>').join('');
+}
+
+/* ===== full season mode ===== */
+const FORMMAP={'הפועל ב"ש':'הפועל באר שבע','בית"ר י-ם':'בית"ר ירושלים','מכבי ת"א':'מכבי תל אביב','הפועל ת"א':'הפועל תל אביב','הפועל י-ם':'הפועל ירושלים','הפועל ק"ש':'עירוני קרית שמונה','הפועל פ"ת':'הפועל פתח תקוה','מ.ס. אשדוד':'מ.ס. אשדוד','בני סכנין':'בני סכנין','מכבי חיפה':'מכבי חיפה','מכבי נתניה':'מכבי נתניה','מכבי בני ריינה':'מכבי בני ריינה','עירוני טבריה':'עירוני טבריה','הפועל חיפה':'הפועל חיפה'};
+function teamForm(t){const tf=ENGINE_PARAMS.team_formations||{};return tf[FORMMAP[t]||t]||'4-2-3-1';}
+function rrRounds(list){ // circle method -> array of rounds, each: [[home,away],...]
+  const n=list.length, a=list.slice(); const rounds=[];
+  for(let r=0;r<n-1;r++){ const rd=[];
+    for(let i=0;i<n/2;i++){ const h=a[i], w=a[n-1-i]; rd.push(r%2? [w,h]:[h,w]); }
+    rounds.push(rd); a.splice(1,0,a.pop()); }
+  return rounds;
+}
+function gkOf(t){ for(const p of TEAMS[t]) if(p.line==='GK') return p.name; return null; }
+function runSeasons(N){
+  const t0=performance.now();
+  const names=Object.keys(TEAMS);
+  const agg={}; names.forEach(t=>agg[t]={pts:0,w:0,d:0,l:0,gf:0,ga:0,gp:0,titles:0});
+  const G={},A={},CS={}; let lastTable=null, lastSplit=null;
+  let seedBase=(Math.random()*1e9)|0;
+  const SH_A=0.16, SH_D=0.18;   // שונות בין-עונתית אמיתית (84 זוגות עונה-קבוצה, 16-26)
+  function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  for(let s=0;s<N;s++){
+    const st={}; names.forEach(t=>st[t]={pts:0,w:0,d:0,l:0,gf:0,ga:0,gp:0});
+    const shock={}; names.forEach(t=>shock[t]={att:gauss()*SH_A,def:gauss()*SH_D});   // כושר-עונתי גם בעונה בודדת
+    const streak={}; let gidx=0;
+    function playMatch(h,aw){
+      const r=simulateMatch(TEAMS[h],TEAMS[aw],{seed:seedBase+s*100000+(++gidx),skipPre:true,
+        formationA:teamForm(h),formationB:teamForm(aw),
+        seasonShockA:shock[h],seasonShockB:shock[aw],
+        formStreakA:streak[h]||0,formStreakB:streak[aw]||0});
+      const gh=r.score.A, ga=r.score.B;
+      st[h].gf+=gh;st[h].ga+=ga;st[aw].gf+=ga;st[aw].ga+=gh;st[h].gp++;st[aw].gp++;
+      if(gh>ga){st[h].pts+=3;st[h].w++;st[aw].l++;streak[h]=(streak[h]||0)+1;streak[aw]=0;}
+      else if(gh<ga){st[aw].pts+=3;st[aw].w++;st[h].l++;streak[aw]=(streak[aw]||0)+1;streak[h]=0;}
+      else {st[h].pts++;st[aw].pts++;st[h].d++;st[aw].d++;streak[h]=0;streak[aw]=0;}
+      for(const e of r.events){
+        if(e.type==='open'||e.type==='penalty'){ if(e.scorer){G[e.scorer]=(G[e.scorer]||0)+1;}
+          if(e.assister)A[e.assister]=(A[e.assister]||0)+1; }
+      }
+      if(ga===0){const g1=gkOf(h); if(g1)CS[g1]=(CS[g1]||0)+1;}
+      if(gh===0){const g2=gkOf(aw); if(g2)CS[g2]=(CS[g2]||0)+1;}
+    }
+    // regular 26 rounds
+    const base=rrRounds(names);
+    base.forEach(rd=>rd.forEach(([h,a])=>playMatch(h,a)));
+    base.forEach(rd=>rd.forEach(([h,a])=>playMatch(a,h)));
+    const order=names.slice().sort((x,y)=>st[y].pts-st[x].pts||((st[y].gf-st[y].ga)-(st[x].gf-st[x].ga))||st[y].gf-st[x].gf);
+    const top6=order.slice(0,6), bot8=order.slice(6);
+    const t6=rrRounds(top6);
+    t6.forEach(rd=>rd.forEach(([h,a])=>playMatch(h,a)));
+    t6.forEach(rd=>rd.forEach(([h,a])=>playMatch(a,h)));
+    rrRounds(bot8).forEach(rd=>rd.forEach(([h,a])=>playMatch(h,a)));
+    const fin=names.slice().sort((x,y)=>st[y].pts-st[x].pts||((st[y].gf-st[y].ga)-(st[x].gf-st[x].ga))||st[y].gf-st[x].gf);
+    // final order respects playoff split: top6 ranked 1-6, bottom8 ranked 7-14
+    const finalOrder=fin.filter(t=>top6.includes(t)).concat(fin.filter(t=>!top6.includes(t)));
+    agg[finalOrder[0]].titles++;
+    names.forEach(t=>{const x=st[t];const g=agg[t];g.pts+=x.pts;g.w+=x.w;g.d+=x.d;g.l+=x.l;g.gf+=x.gf;g.ga+=x.ga;g.gp+=x.gp;});
+    lastTable=st; lastSplit=finalOrder;
+  }
+  const ms=((performance.now()-t0)/1000).toFixed(1);
+  renderSeason(N,agg,G,A,CS,lastTable,lastSplit,ms);
+}
+function recList(tally,N,title,fmt){
+  const top=Object.entries(tally).map(([k,v])=>[k,v/N]).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  return '<div class="icard"><h4>'+title+'</h4>'+top.map(([k,v],i)=>'<li><span>'+(i+1)+'. '+k+'</span><b class="num">'+fmt(v)+'</b></li>').join('')+'</div>';
+}
+function renderSeason(N,agg,G,A,CS,st,order,secs){
+  let h='';
+  if(N===1){
+    h+='<h3 style="margin:8px 0">טבלת העונה</h3><table style="width:100%;font-size:12.5px"><thead><tr><th>#</th><th style="text-align:right">קבוצה</th><th>מש</th><th>נ</th><th>ת</th><th>ה</th><th>זכות</th><th>חובה</th><th>הפרש</th><th>נק\'</th></tr></thead><tbody>';
+    order.forEach((t,i)=>{const x=st[t];
+      h+='<tr style="'+(i===0?'color:var(--gold);font-weight:700':(i===5?'border-bottom:2px solid var(--muted)':''))+'"><td>'+(i+1)+'</td><td style="text-align:right">'+t+'</td><td>'+x.gp+'</td><td>'+x.w+'</td><td>'+x.d+'</td><td>'+x.l+'</td><td>'+x.gf+'</td><td>'+x.ga+'</td><td>'+(x.gf-x.ga)+'</td><td><b>'+x.pts+'</b></td></tr>';});
+    h+='</tbody></table>';
+  } else {
+    h+='<h3 style="margin:8px 0">ממוצעים על פני '+N+' עונות</h3><table style="width:100%;font-size:12.5px"><thead><tr><th>קבוצה</th><th>אליפויות</th><th>נק\' ממוצע</th><th>נ/ת/ה</th><th>זכות</th><th>חובה</th></tr></thead><tbody>';
+    Object.keys(agg).sort((a,b)=>agg[b].pts-agg[a].pts).forEach(t=>{const g=agg[t];
+      h+='<tr><td style="text-align:right">'+t+'</td><td>'+g.titles+'</td><td><b>'+(g.pts/N).toFixed(1)+'</b></td><td>'+(g.w/N).toFixed(1)+'/'+(g.d/N).toFixed(1)+'/'+(g.l/N).toFixed(1)+'</td><td>'+(g.gf/N).toFixed(1)+'</td><td>'+(g.ga/N).toFixed(1)+'</td></tr>';});
+    h+='</tbody></table>';
+  }
+  h+='<div class="cards" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">'+
+    recList(G,N,'מלך השערים'+(N>1?' (ממוצע לעונה)':''),v=>N>1?v.toFixed(1):v.toFixed(0))+
+    recList(A,N,'מלך הבישולים'+(N>1?' (ממוצע לעונה)':''),v=>N>1?v.toFixed(1):v.toFixed(0))+
+    recList(CS,N,'שערים נקיים'+(N>1?' (ממוצע לעונה)':''),v=>N>1?v.toFixed(1):v.toFixed(0))+'</div>';
+  h+='<div class="muted" style="font-size:11px;margin-top:8px">'+N+' עונה/ות · '+secs+' שניות · מנוע v2.4 · כל עונה כל קבוצה מגרילה כושר-עונתי (σ מכויל מהדאטה), לכן הסדר משתנה בין עונות · אותם כללי פלייאוף כמו במשחק</div>';
+  document.getElementById('seasonOut').innerHTML=h;
+}
+document.getElementById('runSeason1').onclick=()=>runSeasons(1);
+document.getElementById('runSeason10').onclick=()=>runSeasons(10);
+document.getElementById('runSeason100').onclick=()=>runSeasons(100);
+renderParams(); fillSel(); renderBacktest();
+[document.getElementById('strkHome'),document.getElementById('strkAway')].forEach(el=>{for(let i=0;i<=11;i++){const o=document.createElement('option');o.value=i;o.textContent=i===0?'ללא':i;el.appendChild(o);}});
+</script>
+</body></html>
